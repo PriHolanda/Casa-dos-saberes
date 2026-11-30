@@ -33,6 +33,48 @@ test('login usa o contrato real e busca o perfil com Bearer', async () => {
   assert.equal(a.chamadas[1].url, 'http://127.0.0.1:8000/usuarios/me');
   assert.equal(a.chamadas[1].headers.Authorization, 'Bearer abc');
 });
+const tokensRenovados = {
+  access_token: 'acesso-novo', refresh_token: 'refresh-novo', expires_in: 300, refresh_expires_in: 1800
+};
+function autenticarComRefresh(a, expira) {
+  a.itens.set('csa-sessao', JSON.stringify({
+    token: 'token-teste', expira, refreshToken: 'refresh-original', refreshExpira: Date.now() + 60000
+  }));
+}
+test('pedidos concorrentes renovam a sessão expirada uma vez e usam o novo Bearer', async () => {
+  const a = ambiente(url => resposta(url.endsWith('/refresh') ? tokensRenovados : {}));
+  autenticarComRefresh(a, Date.now() - 1000);
+  await a.rodar("Promise.all([csaApi.requisitar('/usuarios/me'), csaApi.requisitar('/eventos/')])");
+  assert.equal(a.chamadas.length, 3);
+  assert.match(a.chamadas[0].url, /\/usuarios\/refresh$/);
+  assert.deepEqual(JSON.parse(a.chamadas[0].body), { refresh_token: 'refresh-original' });
+  assert.equal(a.chamadas[0].headers.Authorization, undefined);
+  assert.deepEqual(a.chamadas.slice(1).map(pedido => pedido.headers.Authorization), ['Bearer acesso-novo', 'Bearer acesso-novo']);
+  assert.equal(a.rodar('csaApi.sessao().refreshToken'), 'refresh-novo');
+});
+test('quando o acesso é recusado, renova e repete a operação com o mesmo corpo', async () => {
+  const a = ambiente((url, opcoes) => url.endsWith('/refresh') ? resposta(tokensRenovados)
+    : opcoes.headers.Authorization === 'Bearer token-teste' ? resposta({}, 401) : resposta({}));
+  autenticarComRefresh(a, Date.now() + 60000);
+  await a.rodar("csaApi.requisitar('/eventos/7', { metodo: 'PUT', dados: { titulo: 'Oficina' } })");
+  assert.equal(a.chamadas.length, 3);
+  assert.equal(a.chamadas[2].headers.Authorization, 'Bearer acesso-novo');
+  assert.equal(a.chamadas[2].method, 'PUT');
+  assert.equal(a.chamadas[2].body, a.chamadas[0].body);
+  assert.deepEqual(a.redirecionamentos, []);
+});
+test('falha temporária na renovação mantém a sessão, e a recusa definitiva exige login', async () => {
+  let status = 502;
+  const a = ambiente(() => resposta({}, status));
+  autenticarComRefresh(a, Date.now() - 1000);
+  await assert.rejects(a.rodar("csaApi.requisitar('/eventos/')"), /Não foi possível renovar/);
+  assert.equal(a.rodar('csaApi.sessao().refreshToken'), 'refresh-original');
+  assert.deepEqual(a.redirecionamentos, []);
+  status = 401;
+  await assert.rejects(a.rodar("csaApi.requisitar('/eventos/')"), /sessão expirou/);
+  assert.equal(a.rodar('csaApi.sessao()'), null);
+  assert.deepEqual(a.redirecionamentos, ['/pages/login.html']);
+});
 test('endereço configurado aceita subcaminho e remove barras finais sem usar o proxy', async () => {
   const a = ambiente(() => resposta({}), { apiUrl: 'https://api.example.com/v1///' });
   await a.rodar("csaApi.requisitar('/usuarios', { metodo: 'POST', dados: { nome: 'Maria' }, autenticado: false })");

@@ -7,7 +7,8 @@ O frontend usa os controllers e schemas existentes em `~/programing/AgendamentoC
 | Operação | Rota | Dados |
 | --- | --- | --- |
 | Criar conta | `POST /usuarios` | `nome`, `email`, `senha` (8–128 caracteres) |
-| Entrar | `POST /usuarios/login` | `email`, `senha`; recebe `access_token` e `expires_in` |
+| Entrar | `POST /usuarios/login` | `email`, `senha`; recebe `access_token`, `refresh_token` e suas validades |
+| Renovar sessão | `POST /usuarios/refresh` | `refresh_token`; recebe o novo par de tokens e suas validades |
 | Perfil | `GET /usuarios/me` | Cabeçalho Bearer; recebe `id`, `nome`, `email` |
 | Listar eventos | `GET /eventos/` | Resposta `{ "eventos": [...] }` |
 | Eventos públicos | `GET /eventos/aceitos` | Sem autenticação |
@@ -24,7 +25,7 @@ Sala 1, Sala 2 e Corredor usam os IDs 6, 7 e 8. Cada um tem disponibilidade pró
 
 A agenda real usa os sete dias da semana e não carrega `js/admin/dados-exemplo.js`. Os mocks permanecem apenas como fixture dos testes antigos. O cache é atualizado após a API confirmar a gravação. Recarregar a página consulta o banco novamente.
 
-O token de acesso fica no `sessionStorage` da aba, sem persistir a senha ou o refresh token. A expiração ou uma resposta 401 exige novo login. O botão Sair que havia sido acrescentado foi removido para preservar o protótipo. Não há rota de logout no backend.
+Os tokens da sessão ficam no `sessionStorage` da aba. Quando o acesso expira, a próxima operação autenticada renova a sessão com o Keycloak. Uma falha temporária mantém a sessão para uma nova tentativa. Sessões antigas que não receberam o token de renovação exigem um novo login ao expirar.
 
 ## Exposições e visitas mediadas
 
@@ -46,7 +47,7 @@ Na visita pública, cada opção de uma hora precisa caber integralmente em uma 
 
 ## Autenticação das rotas
 
-Alterar, decidir ou excluir eventos exige `get_current_user_claims`, assim como o perfil. O frontend já envia `Authorization: Bearer <access_token>` diretamente ao backend. Se o backend recusar o token, a sessão local é removida e o navegador volta ao login, sem aplicar a alteração recusada ao cache.
+Alterar, decidir ou excluir eventos exige `get_current_user_claims`, assim como o perfil. O frontend envia `Authorization: Bearer <access_token>` diretamente ao backend. Após um 401, ele tenta renovar a sessão e repete a operação uma vez com o novo token. Quando a renovação é recusada ou o novo acesso recebe 401, o navegador volta ao login. O cache só recebe alterações que a API confirmou.
 
 A agenda pública, a consulta de disponibilidade e o envio de solicitações ficam acessíveis sem login. Dashboard e Sugestões de Pauta usam sessão autenticada. O backend exige Bearer para a manutenção de eventos e visitas e o papel `administrador` para exportar relatórios e gravar os editores.
 
