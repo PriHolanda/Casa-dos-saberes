@@ -372,7 +372,8 @@ body[data-csa-interface].csa-visitas--formulario .csa-visitas-formulario__voltar
   .csa-visitas .csa-grid__celula { height: auto; }
 }
 
-@media screen and (min-width: 1020px) {
+/* O breakpoint de 1020px acompanha a escala de 109%. */
+@media screen and (min-width: 1112px) {
   body[data-csa-interface].csa-visitas .csa-visitas-lista {
     padding: 42px clamp(32px, 3.26vw, 47px) 128px;
   }
@@ -386,8 +387,7 @@ body[data-csa-interface].csa-visitas--formulario .csa-visitas-formulario__voltar
     --csa-ui-controle: 49px;
     --csa-ui-rotulo: 14px;
     --csa-ui-peso-controle: 500;
-    width: 773px;
-    max-width: calc(100% - 3px);
+    width: min(773px, calc(100% - 3px));
     margin-inline-start: 3px;
     flex-wrap: nowrap;
     gap: clamp(6px, .83vw, 12px);
@@ -495,7 +495,9 @@ body[data-csa-interface].csa-visitas--formulario .csa-visitas-formulario__voltar
   body[data-csa-interface].csa-visitas.csa-dashboard .csa-visita-detalhe h2 { font-size: 32px; line-height: 1.2; }
   body[data-csa-interface].csa-visitas.csa-dashboard .csa-visita-detalhe__quadro h3 { font-size: 24px; line-height: 1.25; }
   body[data-csa-interface].csa-visitas.csa-dashboard .csa-visita-detalhe dl { font-size: 16px; line-height: 1.4; }
+}
 
+@media screen and (min-width: 1020px) {
   body[data-csa-interface].csa-visitas--formulario .csa-visitas-formulario { width: min(calc(100% - 48px), 1292px); padding: 24px 0 80px; font-size: 18px; line-height: 1.4; }
   body[data-csa-interface].csa-visitas--formulario .csa-visitas-formulario h1 { margin: 24px 0 28px; font-size: 40px; line-height: 1.2; }
   body[data-csa-interface].csa-visitas--formulario .csa-visita-formulario__aviso { margin-bottom: 36px; font-size: 18px; line-height: 1.4; }

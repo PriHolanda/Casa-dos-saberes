@@ -137,7 +137,7 @@ let ws;
   })`);
   const referenciasVisitas = new Map();
   const conferirBotoesAcao = async () => {
-    const botoes = await avaliar("[...document.querySelectorAll('[data-acao=aprovar], [data-acao=negar], [data-acao=cancelar]')].filter(no=>no.getClientRects().length).map(no=>({acao:no.dataset.acao, altura:no.getBoundingClientRect().height, fonte:getComputedStyle(no).fontSize, peso:getComputedStyle(no).fontWeight, raio:getComputedStyle(no).borderRadius, padding:getComputedStyle(no).padding, cor:getComputedStyle(no).backgroundColor}))");
+    const botoes = await avaliar("[...document.querySelectorAll('[data-acao=aprovar], [data-acao=negar], [data-acao=cancelar]')].filter(no=>no.getClientRects().length).map(no=>({acao:no.dataset.acao, altura:no.offsetHeight, fonte:getComputedStyle(no).fontSize, peso:getComputedStyle(no).fontWeight, raio:getComputedStyle(no).borderRadius, padding:getComputedStyle(no).padding, cor:getComputedStyle(no).backgroundColor}))");
     assert.ok(botoes.length > 0);
     for(const botao of botoes) {
       assert.equal(botao.altura,42);
@@ -497,7 +497,7 @@ let ws;
     await avaliar("document.querySelector('[data-direcao=\"1\"]').click()");
     await esperar("document.querySelector('.csa-dia__corpo').id==='csa-dia-2026-09-28'");
     assert.equal(await avaliar("document.querySelectorAll('[data-visita-id]').length"),0);
-    if(width>=769) assert.equal(await avaliar("document.querySelector('.csa-grid__celula').getBoundingClientRect().height"),210);
+    if(width>=769) assert.equal(await avaliar("document.querySelector('.csa-grid__celula').offsetHeight"),210);
     await avaliar("document.querySelector('[data-direcao=\"-1\"]').click(); document.getElementById('csa-visitas-filtro').value='pendente'; document.getElementById('csa-visitas-filtro').dispatchEvent(new Event('change'))");
     assert.equal(await avaliar("document.querySelectorAll('.csa-grid [data-visita-id]').length"),1);
     await cmd('Emulation.setEmulatedMedia',{media:'print'});

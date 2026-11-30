@@ -5,6 +5,12 @@
   font-display: swap;
 }
 
+@media screen and (min-width: 769px) {
+  :root:has(> body.csa-dashboard:is(.csa-pautas, .csa-visitas)) {
+    zoom: 1.09;
+  }
+}
+
 .csa-dashboard {
   --csa-fonte: Urbanist, system-ui, sans-serif;
   --csa-cor-auditorio: #ecd5d5;
@@ -146,7 +152,8 @@
   .csa-pautas .csa-event-card { break-inside: avoid; }
 }
 
-@media (min-width: 1020px) {
+/* O breakpoint de 1020px acompanha a escala de 109%. */
+@media (min-width: 1112px), print and (min-width: 1020px) {
   body[data-csa-interface].csa-pautas .csa-agenda {
     padding: 42px clamp(32px, 3.26vw, 47px) 80px;
   }
