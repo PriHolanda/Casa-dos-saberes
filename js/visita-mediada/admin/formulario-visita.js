@@ -6,6 +6,7 @@
   const corpo = document.getElementById('csa-visita-editor-conteudo');
   const formulario = document.getElementById('csa-visita-editor-form');
   const aviso = document.getElementById('csa-visita-formulario-aviso');
+  const demonstracao = csaVisitasModelo.demonstracao;
   const adicionar = document.getElementById('csa-visita-adicionar');
   const importar = document.getElementById('csa-visita-importar');
   const avisoEditor = document.getElementById('csa-visita-editor-aviso');
@@ -27,7 +28,9 @@
     try {
       campos = await csaVisitasApi.salvarFormulario(completarFormulario(proximos));
       renderizarCampos();
-      mensagem.textContent = 'Perguntas salvas.';
+      mensagem.textContent = demonstracao
+        ? 'Alterações salvas só nesta prévia; não afetam o formulário publicado.'
+        : 'Perguntas salvas.';
       if (mensagem !== aviso) {
         aviso.textContent = mensagem.textContent;
         aviso.hidden = false;
@@ -80,7 +83,7 @@
         });
         linha.append(lista);
       } else {
-        linha.append(elemento('span', `csa-visita-campo__entrada${campo.email ? ' csa-visita-campo__entrada--email' : ''}${campo.dica ? ' csa-visita-campo__entrada--preenchida' : ''}`, campo.dica || 'Digite aqui'));
+        linha.append(elemento('span', `csa-visita-campo__entrada${campo.email ? ' csa-visita-campo__entrada--email' : ''}${campo.dica ? ' csa-visita-campo__entrada--preenchida' : ''}${campo.paragrafo ? ' csa-visita-campo__entrada--paragrafo' : ''}`, campo.dica || 'Digite aqui'));
       }
       const necessario = obrigatorios.includes(campo.id)
         || (campo.id === 'quantidadePcd' && campos.some(item => item.id === 'acessibilidade'));
@@ -114,8 +117,8 @@
     return conteiner;
   }
 
-  function escolha(nome, valor, texto, marcado, alterar) {
-    const label = elemento('label', 'csa-visita-editor__escolha');
+  function escolha(nome, valor, texto, marcado, alterar, classe = '') {
+    const label = elemento('label', `csa-visita-editor__escolha ${classe}`.trim());
     const input = elemento('input');
     input.type = 'radio';
     input.name = nome;
@@ -134,8 +137,30 @@
       const tipos = elemento('fieldset', 'csa-visita-editor__tipos');
       tipos.setAttribute('aria-label', 'Tipo de campo');
       tipos.append(
-        escolha('tipo', 'texto', 'Texto', !selecao, () => { delete rascunho.opcoes; renderizarEditor(); }),
-        escolha('tipo', 'selecao', 'Caixa de seleção', selecao, () => { rascunho.opcoes = []; renderizarEditor(); })
+        escolha('tipo', 'curta', 'Resposta curta', !selecao && !rascunho.paragrafo, () => {
+          delete rascunho.opcoes;
+          delete rascunho.multipla;
+          delete rascunho.paragrafo;
+          renderizarEditor();
+        }),
+        escolha('tipo', 'paragrafo', 'Parágrafo', !selecao && rascunho.paragrafo, () => {
+          delete rascunho.opcoes;
+          delete rascunho.multipla;
+          rascunho.paragrafo = true;
+          renderizarEditor();
+        }),
+        escolha('tipo', 'multipla', 'Múltipla escolha', selecao && !rascunho.multipla, () => {
+          delete rascunho.paragrafo;
+          rascunho.opcoes ||= ['Digite aqui', 'Digite aqui', 'Digite aqui'];
+          rascunho.multipla = false;
+          renderizarEditor();
+        }),
+        escolha('tipo', 'checkbox', 'Caixas de Seleção', selecao && rascunho.multipla, () => {
+          delete rascunho.paragrafo;
+          rascunho.opcoes ||= ['Digite aqui', 'Digite aqui', 'Digite aqui'];
+          rascunho.multipla = true;
+          renderizarEditor();
+        }, 'csa-visita-editor__escolha--checkbox')
       );
       corpo.append(tipos);
     }
@@ -143,7 +168,11 @@
     titulo.id = 'csa-visita-editor-titulo';
     corpo.append(editarTexto(titulo, rascunho.titulo, 'título do campo', valor => { rascunho.titulo = valor; }, 'csa-visita-editor__titulo', !novo && !selecao ? 'editar' : 'Editar'));
     if (!selecao) {
-      corpo.append(editarTexto(elemento('div'), rascunho.dica || 'Digite aqui', 'texto de exemplo', valor => { rascunho.dica = valor; }, 'csa-visita-editor__dica', 'editar'));
+      const classeDica = `csa-visita-editor__dica${rascunho.paragrafo ? ' csa-visita-editor__dica--paragrafo' : ''}`;
+      const dica = novo
+        ? elemento('div', classeDica, rascunho.dica || 'Digite aqui')
+        : editarTexto(elemento('div'), rascunho.dica || 'Digite aqui', 'texto de exemplo', valor => { rascunho.dica = valor; }, classeDica, 'editar');
+      corpo.append(dica);
       return;
     }
     const lista = elemento('ul', 'csa-visita-editor__opcoes');
@@ -154,7 +183,7 @@
         renderizarEditor();
         corpo.querySelector('.csa-visita-editor__adicionar').focus();
       }, `Remover opção ${posicao + 1}`);
-      const marca = elemento('span', 'csa-visita-formulario__marca csa-visita-formulario__marca--quadrada');
+      const marca = elemento('span', `csa-visita-formulario__marca${rascunho.multipla ? ' csa-visita-formulario__marca--quadrada' : ''}`);
       marca.setAttribute('aria-hidden', 'true');
       item.append(remover, marca, editarTexto(elemento('div'), opcao, `opção ${posicao + 1}`, valor => { rascunho.opcoes[posicao] = valor; }, 'csa-visita-editor__opcao'));
       lista.append(item);
@@ -164,15 +193,6 @@
       renderizarEditor();
       corpo.querySelector('.csa-visita-editor__opcoes li:last-child .csa-visita-editor__editar').click();
     }));
-    if (novo) {
-      const multipla = elemento('fieldset', 'csa-visita-editor__multipla');
-      multipla.append(
-        elemento('legend', '', 'Multipla escolha?'),
-        escolha('multipla', 'sim', 'Sim', rascunho.multipla, () => { rascunho.multipla = true; }),
-        escolha('multipla', 'nao', 'Não', !rascunho.multipla, () => { rascunho.multipla = false; })
-      );
-      corpo.append(multipla);
-    }
   }
 
   function abrir(posicao, gatilho) {
@@ -181,7 +201,7 @@
     indice = posicao;
     origem = gatilho;
     rascunho = posicao < 0
-      ? { id: `campo-${crypto.randomUUID()}`, titulo: 'Adicione um título', opcoes: [], multipla: true, complementar: true }
+      ? { id: `campo-${crypto.randomUUID()}`, titulo: 'Adicione uma pergunta', dica: 'Digite aqui', complementar: true }
       : structuredClone(campos[posicao]);
     editor.classList.toggle('csa-visita-editor--texto', !rascunho.opcoes);
     editor.classList.toggle('csa-visita-editor--novo', posicao < 0);
@@ -229,7 +249,10 @@
       renderizarCampos();
       adicionar.disabled = false;
       importar.hidden = !formularioLocal();
-      aviso.hidden = true;
+      aviso.textContent = demonstracao
+        ? 'Modo de demonstração: alterações ficam salvas apenas neste navegador e não afetam o formulário publicado.'
+        : '';
+      aviso.hidden = !demonstracao;
     } catch (erro) {
       aviso.textContent = erro.message;
     }

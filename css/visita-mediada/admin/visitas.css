@@ -134,48 +134,55 @@ body[data-csa-interface].csa-visitas--formulario .csa-visitas-formulario__voltar
 
 .csa-visita-editor {
   position: fixed;
-  inset: min(21.2vh, 170px) 0 auto;
-  width: min(89%, 408px);
-  max-height: calc(100dvh - min(21.2vh, 170px) - 16px);
+  inset: 50% auto auto 50%;
+  width: min(92vw, 460px);
+  max-height: calc(100dvh - 24px);
   margin: 0 auto;
-  padding: 14px 11px 48px;
+  padding: 12px 18px 22px;
   border: 1px solid #d1cbb1;
   border-radius: 2px;
   color: inherit;
   background: var(--csa-fundo-nav);
-  font-size: 24px;
-  line-height: 1.18;
+  font-size: 18px;
+  line-height: 1.3;
   overflow-y: auto;
-  translate: -5px 0;
+  translate: -50% -50%;
 }
 .csa-visita-editor::backdrop { background: #fff2; backdrop-filter: blur(3px); }
-.csa-visita-editor__fechar { width: 51px; height: 50px; margin: 0 0 11px 3px; padding: 0; font-weight: 850; }
-.csa-visita-editor__conteudo { padding: 12px 10px 36px; min-height: 315px; background: #fff; }
-.csa-visita-editor--novo .csa-visita-editor__conteudo { padding: 42px 30px 32px; }
-.csa-visita-editor--texto .csa-visita-editor__conteudo { padding: 18px 5px 36px; }
-.csa-visita-editor__titulo { margin-bottom: 12px; font-size: inherit; font-weight: 750; }
+.csa-visita-editor form { display: grid; gap: 8px; }
+.csa-visita-editor__fechar { width: 32px; height: 32px; margin-left: 2px; padding: 0; background: var(--csa-vermelho); color: #fff; font-weight: 850; }
+.csa-visita-editor__painel { min-height: 260px; padding: 18px; background: #fff; }
+.csa-visita-editor__conteudo { min-height: 315px; padding: 12px 10px 36px; background: #fff; }
+.csa-visita-editor--novo .csa-visita-editor__conteudo { display: grid; grid-template-columns: minmax(0, 1fr) 165px; grid-template-areas: "titulo titulo" "dica tipos" "opcoes tipos" "adicionar tipos"; align-content: start; align-items: start; column-gap: 12px; row-gap: 10px; min-height: 150px; padding: 0; }
+.csa-visita-editor--texto:not(.csa-visita-editor--novo) .csa-visita-editor__conteudo { padding: 18px 5px 36px; }
+.csa-visita-editor__titulo { grid-area: titulo; display: flex; align-items: baseline; gap: 5px; margin: 0; font-size: 22px; font-weight: 750; }
 .csa-visita-editor__editar { color: var(--csa-vermelho); }
 .csa-visita-editor--texto .csa-visita-editor__titulo .csa-visita-editor__editar { display: block; }
-.csa-visita-editor__dica { display: flex; justify-content: space-between; gap: 4px; margin-right: 28px; padding: 8px 14px 8px 19px; background: var(--csa-visitas-campo); color: #666; }
-.csa-visita-editor__entrada { width: 100%; min-width: 0; border: 1px solid var(--csa-visitas-azul); padding: 4px; font-size: inherit; }
-.csa-visita-editor__opcoes { display: grid; list-style: none; gap: 9px; }
-.csa-visita-editor__opcoes li { display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: start; gap: 7px; }
-.csa-visita-editor__opcao { padding-inline: 12px 0; font-weight: 650; overflow-wrap: anywhere; }
+.csa-visita-editor--novo .csa-visita-editor__titulo .csa-visita-editor__editar { display: inline; }
+.csa-visita-editor__dica { grid-area: dica; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 38px; padding: 6px 12px; background: var(--csa-visitas-campo); color: #777; }
+.csa-visita-editor__dica--paragrafo { min-height: 76px; align-items: flex-start; }
+.csa-visita-editor__entrada { width: 100%; min-width: 0; min-height: 38px; border: 1px solid var(--csa-visitas-azul); padding: 6px 9px; font-size: inherit; }
+.csa-visita-editor__opcoes { grid-area: opcoes; display: grid; list-style: none; gap: 8px; }
+.csa-visita-editor__opcoes li { display: grid; grid-template-columns: 24px 24px minmax(0, 1fr); align-items: center; gap: 7px; min-width: 0; }
+.csa-visita-editor__opcao { min-width: 0; padding-inline: 3px 0; font-size: .9em; font-weight: 650; overflow-wrap: anywhere; }
 .csa-visita-editor__opcao .csa-visita-editor__editar { margin-left: 3px; }
-.csa-visita-editor__remover { align-self: center; width: 18px; height: 18px; padding: 0; font-size: 15px; line-height: 1; }
-.csa-visita-editor__adicionar { display: flex; align-items: center; gap: 21px; margin: 9px 0 0 26px; padding: 0; border: 0; background: transparent; color: var(--csa-visitas-verde); font-size: .84em; font-weight: 850; }
-.csa-visita-editor__adicionar::before { content: ''; width: 35px; height: 31px; background: var(--csa-visitas-verde); }
-.csa-visita-editor--novo .csa-visita-editor__adicionar { margin-left: 0; }
-.csa-visita-editor--novo .csa-visita-editor__adicionar::before { content: '+'; border-radius: 50%; color: #fff; line-height: 31px; font-weight: 400; }
-.csa-visita-editor__tipos, .csa-visita-editor__multipla { display: grid; gap: 10px; border: 0; min-width: 0; }
-.csa-visita-editor__tipos { margin-bottom: 24px; }
-.csa-visita-editor__multipla { margin-top: 28px; }
-.csa-visita-editor__multipla legend { margin-bottom: 11px; font-weight: 750; }
-.csa-visita-editor__escolha { display: flex; gap: 12px; align-items: center; font-size: .84em; font-weight: 800; cursor: pointer; }
-.csa-visita-editor__escolha input { appearance: none; width: 34px; height: 31px; flex: none; border: 2px solid #000; cursor: pointer; }
+.csa-visita-editor__opcoes .csa-visita-formulario__marca { width: 20px; border-width: 2px; }
+.csa-visita-editor__remover { align-self: center; width: 22px; height: 22px; padding: 0; font-size: 14px; line-height: 1; }
+.csa-visita-editor__adicionar { grid-area: adicionar; display: flex; align-items: center; gap: 10px; justify-self: start; margin: 0; padding: 0; border: 0; background: transparent; color: var(--csa-visitas-verde); font-size: .9em; font-weight: 800; }
+.csa-visita-editor__adicionar::before { content: '+'; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--csa-visitas-verde); color: #fff; font-size: 24px; line-height: 1; font-weight: 400; }
+.csa-visita-editor__tipos { grid-area: tipos; display: grid; gap: 7px; min-width: 0; padding: 8px; border: 0; background: #f4f4f4; }
+.csa-visita-editor__escolha { display: flex; gap: 7px; align-items: center; min-width: 0; font-size: 13px; font-weight: 750; line-height: 1.2; white-space: nowrap; cursor: pointer; }
+.csa-visita-editor__escolha input { appearance: none; width: 21px; height: 21px; margin: 0; flex: none; border: 2px solid #000; border-radius: 50%; background: #fff; cursor: pointer; }
+.csa-visita-editor__escolha--checkbox input { border-radius: 0; }
 .csa-visita-editor__escolha input:checked { background: var(--csa-vermelho); }
-.csa-visita-editor__salvar { display: block; width: min(100%, 206px); min-height: 52px; margin: 46px auto 0; background: var(--csa-visitas-verde); }
-.csa-visita-editor--texto .csa-visita-editor__salvar { margin-top: 76px; }
+.csa-visita-editor__painel .csa-visitas-aviso { margin: 0 0 12px; }
+.csa-visita-editor__salvar { display: block; width: min(100%, 206px); min-height: 46px; margin: 10px auto 0; background: var(--csa-visitas-verde); }
+body[data-csa-interface].csa-visitas--formulario .csa-visita-editor__fechar { background: var(--csa-vermelho); color: #fff; border-radius: 0; }
+body[data-csa-interface].csa-visitas--formulario .csa-visita-editor__fechar { width: 32px; min-width: 32px; height: 32px; min-height: 32px; }
+body[data-csa-interface].csa-visitas--formulario .csa-visita-editor--novo .csa-visita-editor__conteudo { min-height: 150px; padding: 0; }
+body[data-csa-interface].csa-visitas--formulario .csa-visita-editor__remover { width: 22px; min-width: 22px; height: 22px; min-height: 22px; padding: 0; }
+body[data-csa-interface].csa-visitas--formulario .csa-visita-editor__painel .csa-visita-editor__salvar { display: block; margin: 10px auto 0; background: #2b3f26; }
+.csa-visita-campo__entrada--paragrafo { min-height: 80px; }
 
 /* Agenda de visitas mediadas */
 .csa-visitas-lateral { display: none; }
@@ -261,8 +268,14 @@ body[data-csa-interface].csa-visitas--formulario .csa-visitas-formulario__voltar
 @media (max-width: 375px) {
   .csa-visitas-formulario { font-size: 21px; }
   .csa-visitas-formulario h1, .csa-visitas-lista h1 { font-size: 29px; }
-  .csa-visita-editor { font-size: 21px; }
-  .csa-visita-editor--novo .csa-visita-editor__conteudo { padding-inline: 15px; }
+  .csa-visita-editor { width: calc(100vw - 20px); padding: 10px 12px 16px; font-size: 15px; }
+  .csa-visita-editor__painel { min-height: 0; padding: 14px 12px 16px; }
+  .csa-visita-editor--novo .csa-visita-editor__conteudo { grid-template-columns: minmax(0, 1fr) 132px; column-gap: 10px; }
+  .csa-visita-editor__titulo { font-size: 18px; }
+  .csa-visita-editor__tipos { padding: 7px; }
+  .csa-visita-editor__escolha { gap: 5px; font-size: 12px; white-space: normal; }
+  .csa-visita-editor__escolha input { width: 18px; height: 18px; }
+  .csa-visita-editor__opcoes li { grid-template-columns: 20px 20px minmax(0, 1fr); gap: 5px; }
   .csa-visitas-card { padding-inline: 13px; }
   .csa-visita-detalhe h2 { font-size: 21px; }
 }
@@ -310,25 +323,16 @@ body[data-csa-interface].csa-visitas--formulario .csa-visitas-formulario__voltar
   .csa-visita-campo h2 { line-height: 1.36; }
   .csa-visita-campo__remover { width: 51px; font-size: 24px; }
   .csa-visita-formulario__adicionar { grid-area: adicionar; width: min(100%, 352px); margin-top: 16px; }
-  .csa-visita-editor { top: min(19.3vh, 625px); width: min(82vw, 779px); max-height: calc(100dvh - min(19.3vh, 625px) - 16px); padding: 10px 33px 37px; translate: none; }
+  .csa-visita-editor { inset: 50% auto auto 50%; width: min(92vw, 460px); max-height: calc(100dvh - 24px); padding: 12px 18px 22px; translate: -50% -50%; }
   .csa-visita-editor::backdrop { backdrop-filter: none; background: transparent; }
   .csa-visita-editor__fechar { margin-left: 10px; }
-  .csa-visita-editor__conteudo, .csa-visita-editor--texto .csa-visita-editor__conteudo { min-height: 477px; padding: 36px 28px 80px; }
-  .csa-visita-editor__salvar, .csa-visita-editor--texto .csa-visita-editor__salvar { margin: 0 auto; }
-  .csa-visita-editor form { background: linear-gradient(#fff 0 0) bottom / 100% calc(100% - 70px) no-repeat; padding-bottom: 20px; }
+  .csa-visita-editor__painel { min-height: 260px; padding: 18px; }
+  .csa-visita-editor--novo .csa-visita-editor__conteudo { min-height: 150px; padding: 0; }
+  .csa-visita-editor:not(.csa-visita-editor--novo) .csa-visita-editor__conteudo { min-height: 300px; padding: 18px 10px 36px; }
+  .csa-visita-editor__salvar, .csa-visita-editor--texto .csa-visita-editor__salvar { margin: 14px auto 0; }
   .csa-visita-editor--texto .csa-visita-editor__titulo .csa-visita-editor__editar { display: inline; }
   .csa-visita-editor__dica { justify-content: flex-start; gap: 14px; }
-  .csa-visita-editor--novo .csa-visita-editor__conteudo { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: max-content max-content max-content 1fr; align-items: start; padding-inline: 56px; }
-  .csa-visita-editor--novo :is(.csa-visita-editor__tipos, .csa-visita-editor__dica) { grid-column: 1 / -1; }
-  .csa-visita-editor--novo .csa-visita-editor__tipos { display: flex; gap: 76px; }
-  .csa-visita-editor--novo :is(.csa-visita-editor__opcoes, .csa-visita-editor__adicionar) { grid-column: 1; }
-  .csa-visita-editor--novo .csa-visita-editor__multipla { grid-area: 2 / 2 / 4; margin: 0 0 0 22px; }
-  .csa-visita-editor--novo :has([name="multipla"][value="nao"]:checked) > .csa-visita-editor__titulo { grid-area: 1 / 1; }
-  .csa-visita-editor--novo :has([name="multipla"][value="nao"]:checked) > .csa-visita-editor__tipos { grid-area: 2 / 1 / 3 / -1; gap: 22px; margin-bottom: 14px; }
-  .csa-visita-editor--novo :has([name="multipla"][value="nao"]:checked) > .csa-visita-editor__multipla { grid-area: 3 / 1; margin-left: 0; }
-  .csa-visita-editor--novo :has([name="multipla"][value="nao"]:checked) > .csa-visita-editor__adicionar { grid-area: 1 / 2; justify-self: end; margin-top: 0; }
-  .csa-visita-editor--novo :has([name="multipla"][value="nao"]:checked) > .csa-visita-editor__adicionar::before { border-radius: 0; }
-  .csa-visita-editor--novo :has([name="multipla"][value="nao"]:checked) > .csa-visita-editor__opcoes { grid-area: 4 / 1 / 5 / -1; margin-top: 20px; }
+  .csa-visita-editor__opcoes .csa-visita-formulario__marca { width: 20px; border-width: 2px; }
 
   .csa-visitas-lista { padding: 43px 4% 100px; }
   .csa-visitas-lista h1 { text-align: left; font-size: 38px; margin-bottom: 18px; }

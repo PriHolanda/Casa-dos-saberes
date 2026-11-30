@@ -852,7 +852,13 @@ input[type="checkbox"] {
 }
 
 @media (min-width: 1020px) {
-  body[data-csa-interface]:has(.csa-agenda-cliente) .csa-hero-content,
+  body[data-csa-interface]:has(.csa-agenda-cliente) .csa-hero-content {
+      width: 100%;
+      max-width: none;
+      margin-inline: 0;
+      background-size: cover;
+      background-position: center 57%;
+  }
     body[data-csa-interface]:has(.csa-agenda-cliente) .csa-agenda-cliente > .csa-agenda {
       width: min(calc(100% - 48px), 1344px);
       margin-inline: auto;
