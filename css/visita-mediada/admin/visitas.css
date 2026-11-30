@@ -414,7 +414,8 @@ body[data-csa-interface].csa-visitas--formulario .csa-visitas-formulario__voltar
     flex: none;
     gap: clamp(6px, .83vw, 12px);
   }
-  body[data-csa-interface].csa-visitas .csa-visitas-filtro { min-width: 123px; }
+  body[data-csa-interface].csa-visitas .csa-visitas-filtro { min-width: 140px; }
+  body[data-csa-interface].csa-visitas .csa-visitas-data { white-space: nowrap; }
   body[data-csa-interface].csa-visitas #csa-visitas-exportar {
     width: 123px;
     padding-inline: 5px;

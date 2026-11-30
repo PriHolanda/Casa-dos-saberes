@@ -6,7 +6,7 @@
 }
 
 @media screen and (min-width: 769px) {
-  :root:has(> body.csa-dashboard:is(.csa-pautas, .csa-visitas)) {
+  :root:has(> body.csa-admin-agenda-escala) {
     zoom: 1.09;
   }
 }
@@ -178,33 +178,8 @@
   }
   body[data-csa-interface].csa-pautas .csa-barra-controle {
     --csa-ui-controle: 49px;
-    flex-wrap: nowrap;
-    align-items: stretch;
   }
   body[data-csa-interface].csa-pautas .csa-alternador button { min-width: 94px; }
-  body[data-csa-interface].csa-pautas .csa-navegacao { min-width: 0; }
-  body[data-csa-interface].csa-pautas .csa-data {
-    display: grid;
-    grid-auto-flow: column;
-    place-content: center;
-    align-items: center;
-    gap: 6px;
-    width: 236px;
-    min-width: 0;
-    font-size: 14px;
-  }
-  body[data-csa-interface].csa-pautas .csa-data-seta {
-    flex: 0 0 32px;
-    width: 32px;
-    padding-inline: 0;
-  }
-  body[data-csa-interface].csa-pautas :is(.csa-filtro-status, .csa-exportar-pdf) {
-    flex: 0 0 123px;
-    width: 123px;
-    padding-inline: 6px;
-    font-size: 14px;
-  }
-  body[data-csa-interface].csa-pautas .csa-filtro-status { background-color: #fff; }
   body[data-csa-interface].csa-pautas .csa-dashboard-grade { gap: 20px; }
   body[data-csa-interface].csa-pautas #csa-agenda { --csa-grade-turno: clamp(70px, 6vw, 88px); }
   body[data-csa-interface].csa-pautas .csa-legenda li { font-size: 18px; }
@@ -229,7 +204,79 @@
   body[data-csa-interface].csa-pautas .csa-disponibilidade__adicionar p { font-size: 14px; }
 }
 
+@media screen {
+  body[data-csa-interface].csa-pautas .csa-navegacao {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: stretch;
+    min-width: 0;
+  }
+  body[data-csa-interface].csa-pautas .csa-data {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 6px 8px;
+    text-align: center;
+    line-height: 1.25;
+  }
+  body[data-csa-interface].csa-pautas .csa-data i { flex: none; }
+  body[data-csa-interface].csa-pautas .csa-data-seta {
+    align-self: stretch;
+    height: auto;
+  }
+  body[data-csa-interface].csa-pautas .csa-filtro-status {
+    width: 100%;
+    min-width: 0;
+    height: auto;
+    background-color: #fff;
+  }
+  .csa-pautas .csa-painel__metadados {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 6rem), 1fr));
+  }
+  .csa-pautas .csa-painel__metadados p {
+    overflow-wrap: normal;
+  }
+  .csa-pautas .csa-painel__metadados .csa-painel__campo {
+    grid-template-rows: auto 1fr;
+  }
+  body[data-csa-interface].csa-pautas #csa-painel input[type="time"] {
+    padding-inline: 4px;
+  }
+}
+
+@media screen and (max-width: 768px) {
+  body[data-csa-interface].csa-pautas .csa-barra-controle {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+  }
+  body[data-csa-interface].csa-pautas .csa-filtro-status {
+    padding: 6px 26px 6px 6px;
+    background-position: right 8px center;
+  }
+}
+
+@media screen and (max-width: 360px) {
+  body[data-csa-interface].csa-pautas :is(.csa-filtro-status, .csa-exportar-pdf) {
+    grid-column: 1 / -1;
+  }
+}
+
 @media screen and (min-width: 769px) {
+  .csa-pautas .csa-grid--diaria .csa-grid__celula:has(.csa-grid__conteudo > .csa-disponibilidade:only-child) {
+    height: auto;
+  }
+  body[data-csa-interface].csa-pautas .csa-barra-controle {
+    align-items: stretch;
+  }
+  body[data-csa-interface].csa-pautas .csa-navegacao {
+    flex: 1 1 20rem;
+    max-width: 27rem;
+  }
+  body[data-csa-interface].csa-pautas .csa-filtro-status {
+    width: auto;
+    min-width: 10rem;
+  }
   body[data-csa-interface].csa-pautas .csa-dashboard-grade {
     --csa-largura-calendario: clamp(783px, 54.375vw, 1044px);
     --csa-largura-detalhes: clamp(220px, 22.22vw, 426px);

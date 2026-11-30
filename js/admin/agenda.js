@@ -67,7 +67,7 @@ const csaAgenda = (() => {
       inicio.getUTCMonth() === fim.getUTCMonth() && inicio.getUTCFullYear() === fim.getUTCFullYear()
         ? `${inicio.getUTCDate()} a ${formatar(datas[datas.length - 1])}`
         : `${formatar(datas[0])} a ${formatar(datas[datas.length - 1])}`;
-    document.getElementById('csa-data').innerHTML = `<i class="fa-regular fa-calendar" aria-hidden="true"></i> ${escapar(texto)}`;
+    document.getElementById('csa-data').innerHTML = `<i class="fa-regular fa-calendar" aria-hidden="true"></i> <span>${escapar(texto)}</span>`;
     document.querySelectorAll('[data-visao]').forEach(botao => {
       const ativo = botao.dataset.visao === estado.visao;
       botao.classList.toggle('csa-alternador__botao--ativo', ativo);
