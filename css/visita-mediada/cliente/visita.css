@@ -341,51 +341,6 @@
   }
   .csa-vp-horarios__painel .csa-vp-botao { margin: 12px auto 24px; }
 
-  body[data-csa-interface].csa-visita-publica .csa-vp-formulario {
-    --csa-ui-controle: 2.625rem;
-    width: min(calc(100% - 80px), 1780px);
-    max-width: none;
-    padding-block: 16px;
-  }
-  body[data-csa-interface].csa-visita-publica .csa-vp-formulario h1 { margin-block: 8px 6px; }
-  body[data-csa-interface].csa-visita-publica .csa-vp-formulario__aviso { margin-bottom: 12px; }
-  body[data-csa-interface].csa-visita-publica .csa-vp-perguntas {
-    grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(280px, 0.65fr);
-    gap: 24px;
-  }
-  body[data-csa-interface].csa-visita-publica .csa-vp-coluna {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: start;
-    gap: 8px 16px;
-  }
-  body[data-csa-interface].csa-visita-publica .csa-vp-coluna--termos {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .csa-vp-formulario .csa-vp-coluna--termos .csa-vp-termo,
-  .csa-vp-formulario .csa-vp-coluna--termos .csa-vp-termo label { margin: 0; }
-  .csa-vp-formulario .csa-vp-termo legend { margin-bottom: 4px; }
-  .csa-vp-formulario .csa-vp-campo > :is(label, legend) { margin-bottom: 3px; }
-  .csa-vp-coluna--termos .csa-vp-aviso { margin-top: 0; }
-  body[data-csa-interface].csa-visita-publica .csa-vp-campo > input { min-height: var(--csa-ui-controle); }
-  body[data-csa-interface].csa-visita-publica .csa-vp-campo__linha,
-  body[data-csa-interface].csa-visita-publica .csa-vp-campo__linha label { min-height: 24px; }
-  body[data-csa-interface].csa-visita-publica .csa-vp-campo__opcoes input:is([type="checkbox"], [type="radio"]) {
-    width: 24px;
-    height: 24px;
-    min-width: 24px;
-    flex-basis: 24px;
-  }
-  body[data-csa-interface].csa-visita-publica .csa-vp-campo__opcoes { gap: 4px; margin-block: 4px; }
-  .csa-vp-coluna > .csa-vp-campo:has(.csa-vp-campo__linha:nth-child(5), > #visita-trabalho) {
-    grid-column: 1 / -1;
-  }
-  .csa-vp-campo__opcoes:has(> .csa-vp-campo__linha:nth-child(5)) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 12px;
-  }
-  .csa-vp-campo__linha:has(.csa-vp-campo__outro) { grid-column: 1 / -1; }
-  body[data-csa-interface].csa-visita-publica .csa-vp-formulario .csa-vp-botao { margin: 8px 0 0; }
-
   .csa-detalhes--visita .csa-detalhes__conteudo { padding-block: 24px; }
   .csa-detalhes--visita .csa-detalhes__voltar { margin-bottom: 16px; }
 
@@ -426,12 +381,6 @@
     flex: 1;
     min-height: 0;
     padding-block: 24px;
-  }
-}
-
-@media screen and (min-width: 1600px) and (min-height: 750px) and (not (pointer: coarse)) {
-  .csa-vp-campo__opcoes:has(> .csa-vp-campo__linha:nth-child(5)) {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 

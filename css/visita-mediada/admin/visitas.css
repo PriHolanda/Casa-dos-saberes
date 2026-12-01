@@ -522,54 +522,6 @@ body[data-csa-interface].csa-visitas--formulario .csa-visita-editor__painel .csa
   body[data-csa-interface].csa-visitas--formulario .csa-visita-editor__salvar { min-height: 48px; font-size: 18px; }
 }
 
-@media screen and (min-width: 1440px) and (min-height: 800px) {
-  body[data-csa-interface].csa-visitas--formulario .csa-visitas-formulario {
-    display: flex;
-    flex-direction: column;
-    width: min(calc(100% - 48px), 1792px);
-    height: 100dvh;
-    padding-block: 20px;
-  }
-  body[data-csa-interface].csa-visitas--formulario .csa-visitas-formulario__voltar { align-self: start; }
-  body[data-csa-interface].csa-visitas--formulario .csa-visitas-formulario h1 { margin-block: 8px 12px; }
-  body[data-csa-interface].csa-visitas--formulario .csa-visita-formulario__aviso { margin-bottom: 12px; }
-  body[data-csa-interface].csa-visitas--formulario .csa-visita-formulario__colunas {
-    flex: 1;
-    min-height: 0;
-    grid-template-columns: minmax(0, 340px) repeat(2, minmax(0, 1fr));
-    grid-template-rows: auto auto minmax(0, 1fr);
-    grid-template-areas:
-      'inicio principal complementar'
-      'fim principal complementar'
-      'adicionar principal complementar';
-    gap: 12px 24px;
-  }
-  body[data-csa-interface].csa-visitas--formulario .csa-visita-formulario__termo {
-    max-width: none;
-    margin: 0;
-  }
-  .csa-visitas--formulario .csa-visita-formulario__termo p { margin-top: 6px; }
-  body[data-csa-interface].csa-visitas--formulario .csa-visita-formulario__campos {
-    align-self: stretch;
-    align-content: start;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px 16px;
-    margin: 0;
-    padding: 4px;
-    overflow: auto;
-  }
-  .csa-visitas--formulario .csa-visita-campo h2 { margin-bottom: 4px; }
-  .csa-visitas--formulario .csa-visita-campo__opcoes { gap: 2px; }
-  .csa-visitas--formulario .csa-visita-campo__opcoes li { gap: 8px; }
-  .csa-visitas--formulario .csa-visita-formulario__adicionar { margin-top: 0; }
-  .csa-visitas--formulario .csa-visita-editor {
-    inset: 16px 0;
-    margin: auto;
-    max-height: calc(100dvh - 32px);
-    translate: none;
-  }
-}
-
 @media screen and (min-width: 1600px) {
   body[data-csa-interface].csa-visitas.csa-dashboard .csa-grid:not(.csa-grid--diaria) .csa-visitas-card {
     display: grid;
