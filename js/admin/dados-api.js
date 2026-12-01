@@ -38,7 +38,7 @@ const csaDadosAgenda = (() => {
   }
   function payload(evento, id) {
     const complemento = eventos.find(registro => registro.id === String(id))?.complemento;
-    return { ...complemento, status: evento.status || 'pendente', celular: evento.celular || null, titulo: evento.nome, descricao: evento.descricao, data_inicio: evento.inicio, data_fim: evento.termino,
+    return { ...complemento, email: evento.email ?? complemento?.email, status: evento.status || 'pendente', celular: evento.celular || null, titulo: evento.nome, descricao: evento.descricao, data_inicio: evento.inicio, data_fim: evento.termino,
       espaco_id: Number(evento.espacoId), responsavel: evento.solicitante || null,
       publico_estimado: evento.publico === '' ? null : Number(evento.publico), classificacao_indicativa: evento.classificacao || null };
   }
@@ -79,6 +79,7 @@ const csaDadosAgenda = (() => {
       if (!normalizado) throw new Error('Confira os dados do evento.');
       const anterior = eventos.find(item => item.id === normalizado.id);
       const novo = { ...anterior, ...normalizado, origem: anterior?.origem || 'administrativo' };
+      if (evento.email !== undefined) novo.complemento = { ...anterior?.complemento, email: evento.email };
       eventos = eventos.filter(item => item.id !== novo.id).concat(novo);
       return novo;
     }

@@ -15,6 +15,8 @@
   const quadros = document.getElementById('csa-visita-detalhe-dados');
   const aviso = document.getElementById('csa-visita-detalhe-aviso');
   const acoes = dialogo.querySelectorAll('[data-acao]');
+  const faixaAcoes = dialogo.querySelector('.csa-visita-detalhe__acoes');
+  const formHorario = document.getElementById('csa-visita-horario-form');
   const fechar = dialogo.querySelector('.csa-visita-detalhe__fechar');
   const mudancas = {
     aprovar: { status: 'aprovada', confirmacao: 'Aprovar esta visita?' },
@@ -194,6 +196,9 @@
     gatilho = botao;
     const estado = csaVisitasModelo.status(visita.status);
     const pendente = estado.valor === 'pendente';
+    const editavel = pendente || estado.valor === 'aceito';
+    quadros.hidden = faixaAcoes.hidden = false;
+    formHorario.hidden = true;
     titulo.textContent = pendente ? 'Solicitação de visita mediada' : 'Detalhes da Visita Mediada';
     quadros.replaceChildren(
       quadro('Dados do responsável', [[
@@ -214,10 +219,11 @@
       ])
     );
     acoes.forEach(botaoAcao => {
-      botaoAcao.hidden = botaoAcao.dataset.acao === 'cancelar' ? estado.valor !== 'aceito' : !pendente;
+      const acao = botaoAcao.dataset.acao;
+      botaoAcao.hidden = acao === 'editar-horario' || acao === 'cancelar' ? !editavel : !pendente;
     });
     aviso.hidden = true;
-    dialogo.showModal();
+    if (!dialogo.open) dialogo.showModal();
     dialogo.scrollTop = 0;
   }
 
@@ -285,16 +291,37 @@
     const novoGatilho = [...grade.querySelectorAll('[data-visita-id]')].find(botao => botao.dataset.visitaId === String(ativa.id) && botao.getClientRects().length);
     (gatilho.isConnected ? gatilho : novoGatilho || botoesVisao[visao === 'diaria' ? 0 : 1]).focus();
   });
-  acoes.forEach(botao => botao.addEventListener('click', async () => {
-    if (atualizando || botao.hidden) return;
-    const { status, confirmacao } = mudancas[botao.dataset.acao];
-    if (!demonstracao && !window.confirm(confirmacao)) return;
+  async function atualizarVisita(texto, salvar) {
     atualizando = true;
-    const controles = [fechar, ...acoes];
+    const controles = dialogo.querySelectorAll('input, button');
     controles.forEach(controle => { controle.disabled = true; });
-    aviso.textContent = 'Atualizando status da visita…';
+    aviso.textContent = texto;
     aviso.hidden = false;
     try {
+      await salvar();
+      atualizar();
+      dialogo.close();
+    } catch (erro) {
+      aviso.textContent = erro.message;
+    } finally {
+      controles.forEach(controle => { controle.disabled = false; });
+      atualizando = false;
+    }
+  }
+  acoes.forEach(botao => botao.addEventListener('click', () => {
+    if (atualizando || botao.hidden) return;
+    if (botao.dataset.acao === 'editar-horario') {
+      formHorario.elements.dia.value = ativa.data_inicio.slice(0, 10);
+      formHorario.elements.hora.value = hora(ativa.data_inicio);
+      quadros.hidden = faixaAcoes.hidden = aviso.hidden = true;
+      titulo.textContent = 'Alterar horário da visita';
+      formHorario.hidden = false;
+      formHorario.elements.dia.focus();
+      return;
+    }
+    const { status, confirmacao } = mudancas[botao.dataset.acao];
+    if (!demonstracao && !window.confirm(confirmacao)) return;
+    atualizarVisita('Atualizando status da visita…', async () => {
       if (!demonstracao) {
         const registro = await csaApi.requisitar(`/visitas/${encodeURIComponent(ativa.id)}/status`, {
           metodo: 'PATCH', dados: { status }
@@ -304,15 +331,39 @@
         }
       }
       ativa.status = status;
-      atualizar();
-      dialogo.close();
-    } catch (erro) {
-      aviso.textContent = erro.message;
-    } finally {
-      controles.forEach(controle => { controle.disabled = false; });
-      atualizando = false;
-    }
+    });
   }));
+  formHorario.querySelector('[data-voltar-detalhe]').addEventListener('click', () => {
+    abrirDetalhe(ativa, gatilho);
+    faixaAcoes.querySelector('[data-acao="editar-horario"]').focus();
+  });
+  formHorario.addEventListener('submit', evento => {
+    evento.preventDefault();
+    if (atualizando) return;
+    const dia = formHorario.elements.dia.value;
+    const data_inicio = `${dia}T${formHorario.elements.hora.value}:00`;
+    if (!csaVisitasModelo.dataCivil(data_inicio)) {
+      aviso.textContent = 'Informe uma data e um horário válidos.';
+      aviso.hidden = false;
+      return;
+    }
+    const termino = new Date(`${data_inicio}Z`);
+    termino.setUTCHours(termino.getUTCHours() + 1);
+    const data_fim = termino.toISOString().slice(0, 19);
+    atualizarVisita('Salvando o horário da visita…', async () => {
+      if (!demonstracao) {
+        const registro = csaVisitasModelo.normalizarVisita(await csaApi.requisitar(`/visitas/${encodeURIComponent(ativa.id)}/horario`, {
+          metodo: 'PATCH', dados: { data_inicio, data_fim }
+        }));
+        if (registro.id !== ativa.id || registro.data_inicio !== data_inicio || registro.data_fim !== data_fim) {
+          throw new Error('O servidor não confirmou o novo horário da visita.');
+        }
+      }
+      Object.assign(ativa, { data_inicio, data_fim });
+      visitas.sort((a, b) => a.data_inicio.localeCompare(b.data_inicio));
+      data = new Date(`${dia}T12:00:00`);
+    });
+  });
 
   async function carregar() {
     atualizar();

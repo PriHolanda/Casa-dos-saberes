@@ -39,6 +39,7 @@ Os tokens da sessão ficam no `sessionStorage` da aba. Quando o acesso expira, a
 | Enviar a solicitação revisada | `POST /visitas/` |
 | Listar visitas administrativas | `GET /visitas/` com Bearer |
 | Aprovar, negar ou cancelar visitas | `PATCH /visitas/{id}/status` com `aprovada`, `negada` ou `cancelada` e papel `administrador` |
+| Alterar horário de uma visita | `PATCH /visitas/{id}/horario` com `data_inicio`, `data_fim` e papel `administrador` |
 | Exportar relatório | `GET /relatorios/agendamentos` com `tipo`, `data_inicio`, `data_fim`, `status` e papel `administrador` |
 
 A listagem administrativa de exposições e as gravações dos editores exigem um token do Keycloak com o papel de realm `administrador`. As alterações de conteúdo e status da exposição são salvas juntas. Os editores oferecem importação explícita quando encontram dados antigos em `localStorage`.

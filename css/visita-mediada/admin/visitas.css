@@ -264,6 +264,17 @@ body[data-csa-interface].csa-visitas--formulario .csa-visita-editor__painel .csa
 .csa-visita-detalhe__acoes [data-acao="aprovar"] { background: var(--csa-visitas-verde); }
 .csa-visita-detalhe__cancelar-complemento { display: none; }
 .csa-visita-detalhe .csa-visitas-aviso { margin-inline: 10px; }
+.csa-visita-horario-form {
+  display: grid;
+  gap: 12px;
+  max-width: 480px;
+  margin: 20px auto;
+}
+.csa-visita-horario-form label { display: grid; gap: 4px; }
+.csa-visita-horario-form .csa-visitas-botao {
+  flex: 1 1 auto;
+  width: auto;
+}
 
 @media (max-width: 375px) {
   .csa-visitas-formulario { font-size: 21px; }
@@ -358,6 +369,25 @@ body[data-csa-interface].csa-visitas--formulario .csa-visita-editor__painel .csa
   .csa-visita-detalhe__dados { grid-template-columns: 1fr 340px 340px 1fr; }
   .csa-visita-detalhe__quadro:first-child { grid-column: 2; }
   .csa-visita-detalhe__quadro:last-child { grid-column: 1 / -1; }
+}
+
+@media (min-width: 1020px) and (not (pointer: coarse)) {
+  body[data-csa-interface].csa-visitas.csa-dashboard .csa-visita-detalhe__painel {
+    width: min(calc(100% - 280px), 900px);
+    max-width: 900px;
+    margin: 24px auto 32px;
+    padding: 16px 20px 24px;
+  }
+  body[data-csa-interface].csa-visitas.csa-dashboard .csa-visita-detalhe__dados {
+    grid-template-columns: repeat(2, minmax(0, 340px));
+    justify-content: center;
+    gap: 12px;
+  }
+  body[data-csa-interface].csa-visitas.csa-dashboard .csa-visita-detalhe__quadro:first-child { grid-column: auto; }
+  body[data-csa-interface].csa-visitas.csa-dashboard .csa-visita-detalhe__quadro:last-child { grid-column: 1 / -1; }
+  body[data-csa-interface].csa-visitas.csa-dashboard .csa-visita-detalhe__quadro { padding: 16px 14px 14px; }
+  body[data-csa-interface].csa-visitas.csa-dashboard .csa-visita-detalhe__quadro:last-child { padding-bottom: 14px; }
+  body[data-csa-interface].csa-visitas.csa-dashboard .csa-visita-detalhe__acoes { margin-top: 24px; }
 }
 
 @media print {

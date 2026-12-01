@@ -49,6 +49,7 @@ const csaPainel = (() => {
       <button type="button" class="csa-painel__botao csa-painel__botao--negar" data-acao="negar">Negar</button>
     </div>` : `<div class="csa-painel__acoes">
       ${encerrado ? '' : '<button type="button" class="csa-painel__botao csa-painel__botao--editar" data-acao="editar">Editar evento</button>'}
+      ${evento.status === 'aceito' ? '<button type="button" class="csa-painel__botao csa-painel__botao--negar" data-acao="cancelar">Cancelar evento</button>' : ''}
       <button type="button" class="csa-painel__botao csa-painel__botao--negar" data-acao="excluir">Deletar evento</button>
     </div>`;
     abrir(`<div class="csa-painel__cabecalho">
@@ -98,6 +99,7 @@ const csaPainel = (() => {
       <label>Espaço Disponível<select name="espacoId" required><option value="" ${evento ? '' : 'selected'} disabled>Selecione um espaço</option>${opcoesEspacos.map(espaco => `<option value="${escapar(espaco.id)}" ${evento?.espacoId === espaco.id ? 'selected' : ''}>${escapar(espaco.nome)}</option>`).join('')}</select></label>
       <label>Nome do Evento<input name="nome" placeholder="Ex.: Apresentação Musical" value="${valor('nome')}" required minlength="3" maxlength="120"></label>
       <label>Responsável<input name="solicitante" placeholder="Nome completo" value="${valor('solicitante')}" required maxlength="120"></label>
+      <label>E-mail para notificações<input name="email" type="email" value="${escapar(evento?.complemento?.email || '')}" required maxlength="255"></label>
       <div class="csa-painel__linha">
         <label>Horário<div class="csa-painel__faixa-horario">
           <input name="inicio" type="time" min="${limite.minimo}" max="${limite.maximo}" value="${horaInicio}" required aria-label="Horário inicial">
@@ -153,13 +155,19 @@ const csaPainel = (() => {
       if (evento) mostrarCadastro(evento.inicio.slice(0, 10), 'manha', evento);
       return;
     }
-    if (!['aprovar', 'negar', 'excluir'].includes(acao)) return;
-    const perguntas = { aprovar: 'Confirmar a aprovação deste evento?', negar: 'Confirmar a recusa desta solicitação?', excluir: 'Confirmar a exclusão deste evento?' };
+    const perguntas = {
+      aprovar: 'Confirmar a aprovação deste evento?',
+      negar: 'Confirmar a recusa desta solicitação?',
+      cancelar: 'Cancelar este evento e liberar o horário?',
+      excluir: 'Confirmar a exclusão deste evento?'
+    };
+    if (!Object.hasOwn(perguntas, acao)) return;
     if (!window.confirm(perguntas[acao])) return;
     bloquear(true);
     try {
       if (acao !== 'excluir') {
-        const evento = await csaDadosAgenda.atualizarStatus(eventoId, acao === 'aprovar' ? 'aceito' : 'negado');
+        const status = { aprovar: 'aceito', negar: 'negado', cancelar: 'cancelado' }[acao];
+        const evento = await csaDadosAgenda.atualizarStatus(eventoId, status);
         bloquear(false);
         mostrarDetalhes(evento);
       } else {
@@ -192,7 +200,7 @@ const csaPainel = (() => {
     bloquear(true);
     try {
       const evento = await csaDadosAgenda.salvar({
-        nome: valores.nome, solicitante: valores.solicitante,
+        nome: valores.nome, solicitante: valores.solicitante, email: valores.email,
         espacoId: valores.espacoId,
         inicio: `${valores.data}T${valores.inicio}:00`,
         termino: `${valores.data}T${valores.termino}:00`,
