@@ -99,8 +99,9 @@
 .csa-vp-campo, .csa-vp-termo { min-width: 0; border: 0; }
 .csa-vp-campo > :is(label, legend) { display: block; margin-bottom: 5px; font-size: 16px; font-weight: 680; }
 .csa-vp-campo small { color: #2b3f26; font-size: 12px; white-space: nowrap; }
-.csa-vp-campo > input { display: block; width: calc(100% - 12px); min-height: 40px; padding: 7px 16px; border: 0; border-radius: 0; background: #f2f2f2; color: #161616; font-size: 14px; }
-.csa-vp-campo > input::placeholder { color: #777; opacity: 1; font-size: 11px; font-weight: 700; }
+.csa-vp-campo > :is(input, textarea) { display: block; width: calc(100% - 12px); min-height: 40px; padding: 7px 16px; border: 0; border-radius: 0; background: #f2f2f2; color: #161616; font: inherit; font-size: 14px; }
+.csa-vp-campo > textarea { min-height: 90px; resize: vertical; }
+.csa-vp-campo > :is(input, textarea)::placeholder { color: #777; opacity: 1; font-size: 11px; font-weight: 700; }
 .csa-vp-campo > input[type="number"] { appearance: textfield; }
 .csa-vp-campo__opcoes { display: grid; gap: 7px; margin: 11px 0 10px; }
 .csa-vp-campo__linha, .csa-vp-campo__linha label, .csa-vp-termo label { display: flex; align-items: center; gap: 10px; }
@@ -220,9 +221,9 @@
   .csa-vp-perguntas { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 6%; }
   .csa-vp-coluna { display: grid; gap: 24px; }
   .csa-vp-campo > :is(label, legend), .csa-vp-termo legend { font-size: 18px; }
-  .csa-vp-campo > input { width: 100%; min-height: 48px; font-size: 16px; }
+  .csa-vp-campo > :is(input, textarea) { width: 100%; min-height: 48px; font-size: 16px; }
   .csa-vp-termo:has([name="ciencia"]) label { max-width: none; }
-  .csa-vp-campo > input::placeholder { font-size: 15px; font-weight: 500; }
+  .csa-vp-campo > :is(input, textarea)::placeholder { font-size: 15px; font-weight: 500; }
   .csa-vp-campo__linha, .csa-vp-termo label { font-size: 17px; }
   .csa-vp-formulario .csa-vp-botao { display: grid; width: min(100%, 280px); margin: 45px auto 0; }
   .csa-detalhes--visita .csa-detalhes__conteudo { max-width: 1292px; width: 83.6%; margin: 0 auto; padding: 32px 0 95px; background: none; }

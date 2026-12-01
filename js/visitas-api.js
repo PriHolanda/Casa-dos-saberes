@@ -1,6 +1,7 @@
 const csaVisitasApi = (() => {
   const { salas } = csaVisitasModelo;
   const publica = { autenticado: false };
+  const chaveFormularioDemo = 'csa:formulario-visita:demo:1';
 
   function lista(valor) {
     if (!Array.isArray(valor)) throw new Error('O servidor retornou dados de visita inválidos.');
@@ -27,10 +28,21 @@ const csaVisitasApi = (() => {
   }
 
   async function formulario() {
+    if (csaVisitasModelo.demonstracao) {
+      return csaVisitasModelo.formularioLocal() || csaVisitasModelo.campos;
+    }
     return lista((await csaApi.requisitar('/visitas/formulario', publica))?.campos);
   }
 
   async function salvarFormulario(campos) {
+    if (csaVisitasModelo.demonstracao) {
+      try {
+        localStorage.setItem(chaveFormularioDemo, JSON.stringify(campos));
+      } catch {
+        throw new Error('Não foi possível salvar as alterações desta demonstração neste navegador.');
+      }
+      return campos;
+    }
     const resposta = await csaApi.requisitar('/visitas/formulario', { metodo: 'PUT', dados: { campos } });
     return lista(resposta?.campos);
   }

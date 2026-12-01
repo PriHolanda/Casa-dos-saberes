@@ -77,3 +77,23 @@ test('usa autenticação apenas para as operações dos editores e exige confirm
   ]);
   await assert.rejects(api.enviar({}), /servidor não confirmou/);
 });
+
+test('prévia local do editor de formulário funciona sem API e isola as alterações', async () => {
+  const dados = new Map();
+  const api = carregar(['visita-mediada/modelo.js', 'visitas-api.js'], 'csaVisitasApi', {
+    location: { search: '?demo=1', hostname: 'localhost' },
+    localStorage: {
+      getItem: chave => dados.get(chave) || null,
+      setItem: (chave, valor) => dados.set(chave, valor)
+    },
+    csaApi: { requisitar: async () => { throw new Error('A prévia não deve acessar a API.'); } }
+  });
+
+  const iniciais = await api.formulario();
+  assert.ok(iniciais.some(campo => campo.id === 'responsavel'));
+  const alterados = [...iniciais, { id: 'campo-demo', titulo: 'Pergunta de demonstração' }];
+  assert.deepEqual(JSON.parse(JSON.stringify(await api.salvarFormulario(alterados))), JSON.parse(JSON.stringify(alterados)));
+  assert.equal(dados.has('csa:formulario-visita:demo:1'), true);
+  assert.equal(dados.has('csa:formulario-visita:1'), false);
+  assert.deepEqual(JSON.parse(JSON.stringify(await api.formulario())), JSON.parse(JSON.stringify(alterados)));
+});

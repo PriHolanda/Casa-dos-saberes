@@ -199,17 +199,19 @@
     if (campo.opcional) rotulo.append(' ', elemento('small', '', '*opcional'));
     bloco.append(rotulo);
     if (!campo.opcoes) {
-      const input = elemento('input');
+      const input = elemento(campo.paragrafo ? 'textarea' : 'input');
       input.id = `visita-${campo.id}`;
       input.name = campo.id;
-      input.type = Object.hasOwn(tipos, campo.id) ? tipos[campo.id] : campo.email ? 'email' : 'text';
       input.placeholder = campo.dica === padrao?.dica ? dicas[campo.id] || campo.dica || 'Digite aqui' : campo.dica || 'Digite aqui';
       input.required = obrigatorio;
       if (Object.hasOwn(limitesTexto, campo.id)) [input.minLength, input.maxLength] = limitesTexto[campo.id];
       input.value = salvo[campo.id] ?? '';
-      const completar = { responsavel: 'name', telefone: 'tel', email: 'email', instituicao: 'organization' }[campo.id];
-      if (completar) input.autocomplete = completar;
-      if (input.type === 'number') { input.min = campo.id === 'quantidade' ? '1' : '0'; input.step = '1'; }
+      if (input instanceof HTMLInputElement) {
+        input.type = Object.hasOwn(tipos, campo.id) ? tipos[campo.id] : campo.email ? 'email' : 'text';
+        const completar = { responsavel: 'name', telefone: 'tel', email: 'email', instituicao: 'organization' }[campo.id];
+        if (completar) input.autocomplete = completar;
+        if (input.type === 'number') { input.min = campo.id === 'quantidade' ? '1' : '0'; input.step = '1'; }
+      } else input.rows = 4;
       rotulo.htmlFor = input.id;
       bloco.append(input);
       return bloco;
