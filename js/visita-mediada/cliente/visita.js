@@ -279,6 +279,7 @@
     const form = document.getElementById('csa-vp-formulario');
     const perguntas = document.getElementById('csa-vp-perguntas');
     const aviso = document.getElementById('csa-vp-aviso');
+    const enviar = form.querySelector('[type="submit"]');
     let campos;
     perguntas.setAttribute('aria-busy', 'true');
     perguntas.textContent = 'Carregando perguntas…';
@@ -301,6 +302,7 @@
     const salvo = anterior?.respostas || {};
     const esquerda = elemento('div', 'csa-vp-coluna');
     const direita = elemento('div', 'csa-vp-coluna');
+    const colunaTermos = elemento('div', 'csa-vp-coluna csa-vp-coluna--termos');
     const ciencia = termo(termos[0], salvo);
     const termosFinais = termos.slice(1).map(item => termo(item, salvo));
     const blocos = campos.map(campo => ({
@@ -308,6 +310,7 @@
       complementar: campo.id === 'trabalho' || (campo.complementar && !['quantidade', 'faixaEtaria'].includes(campo.id))
     }));
     const mobile = matchMedia('(max-width: 760px), (pointer: coarse)');
+    const desktopAmplo = matchMedia('(min-width: 1280px) and (min-height: 750px) and (not (pointer: coarse))');
     const blocoInicial = elemento('div', 'csa-vp-perguntas__inicio');
     function organizar() {
       const foco = document.activeElement;
@@ -315,13 +318,22 @@
         blocoInicial.replaceChildren(ciencia, ...blocos.slice(0, 6).map(bloco => bloco.no));
         perguntas.replaceChildren(blocoInicial, ...blocos.slice(6).map(bloco => bloco.no), ...termosFinais);
       } else {
-        esquerda.replaceChildren(ciencia, ...blocos.filter(bloco => !bloco.complementar).map(bloco => bloco.no));
-        direita.replaceChildren(...blocos.filter(bloco => bloco.complementar).map(bloco => bloco.no), ...termosFinais);
-        perguntas.replaceChildren(esquerda, direita);
+        esquerda.replaceChildren(...blocos.filter(bloco => !bloco.complementar).map(bloco => bloco.no));
+        direita.replaceChildren(...blocos.filter(bloco => bloco.complementar).map(bloco => bloco.no));
+        if (desktopAmplo.matches) {
+          colunaTermos.replaceChildren(ciencia, ...termosFinais, aviso, enviar);
+          perguntas.replaceChildren(esquerda, direita, colunaTermos);
+        } else {
+          esquerda.prepend(ciencia);
+          direita.append(...termosFinais);
+          perguntas.replaceChildren(esquerda, direita);
+        }
       }
-      if (perguntas.contains(foco)) foco.focus({ preventScroll: true });
+      if (!desktopAmplo.matches) form.append(aviso, enviar);
+      if (form.contains(foco)) foco.focus({ preventScroll: true });
     }
     mobile.addEventListener('change', organizar);
+    desktopAmplo.addEventListener('change', organizar);
     organizar();
     function respostasAtuais() {
       const respostas = {};
@@ -349,7 +361,7 @@
         aviso.hidden = false;
       }
     });
-    form.querySelector('[type="submit"]').disabled = false;
+    enviar.disabled = false;
     form.addEventListener('submit', evento => {
       evento.preventDefault();
       if (!horario || !dataValida(pedido)) {

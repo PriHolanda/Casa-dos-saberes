@@ -78,7 +78,7 @@ let ws;
       assert.equal(await avaliar("document.querySelectorAll('.csa-header, .csa-vp-header, .csa-visitas-header, .csa-detalhes-header, .csa-reservas-header, .csa-confirmacao-cabecalho, .csa-header-cliente').length"), 0, pagina);
       assert.equal(await avaliar("document.querySelectorAll('.csa-navbar-link[aria-current=page]').length"), 1, pagina);
       assert.equal(await avaliar("getComputedStyle(document.querySelector('.csa-navbar-header')).backgroundColor"), 'rgb(232, 226, 201)', pagina);
-      const escala = largura >= 769 && ['pages/admin/sugestoes-pauta.html', 'pages/visita-mediada/admin/visitas.html'].includes(pagina) ? 1.09 : 1;
+      const escala = largura >= 769 && pagina === 'pages/visita-mediada/admin/visitas.html' ? 1.09 : 1;
       assert.equal(await avaliar("Math.round(document.querySelector('.csa-navbar-topo').getBoundingClientRect().height)"), Math.round((largura < 769 ? 75 : 71) * escala), pagina);
       assert.equal(await avaliar("Math.round(document.querySelector('.csa-navbar-faixa').getBoundingClientRect().height)"), Math.round((largura < 769 ? 31 : 44) * escala), pagina);
       assert.equal(await avaliar("Math.round(document.querySelector('.csa-navbar-marca img').getBoundingClientRect().width)"), Math.round((largura < 769 ? 214 : 317) * escala), pagina);

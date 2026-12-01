@@ -1,7 +1,23 @@
-.csa-auth { display: grid; grid-template-columns: 1fr 1fr; min-height: 100vh; background: #faf9f6; color: #273229; }
-.csa-auth__marca { background: var(--csa-fundo-nav); padding: clamp(28px, 6vw, 88px); display: flex; flex-direction: column; justify-content: space-between; gap: 48px; border-bottom: 8px solid var(--csa-vermelho); }
+.csa-auth { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); min-height: 100vh; background: #faf9f6; color: #273229; }
+.csa-auth__marca {
+  --csa-auth-margem-marca: clamp(28px, 6vw, 88px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: clamp(24px, 4vh, 48px);
+  padding: var(--csa-auth-margem-marca);
+  padding-block-end: 0;
+  border-bottom: 8px solid var(--csa-vermelho);
+  background: var(--csa-fundo-nav);
+}
 .csa-auth__marca > img { max-width: 290px; width: 100%; }
-.csa-auth__marca .csa-auth__assinatura { max-width: 180px; }
+.csa-auth__marca .csa-auth__assinatura {
+  display: block;
+  align-self: flex-start;
+  max-width: 180px;
+  height: auto;
+  margin-inline-start: calc(16px - var(--csa-auth-margem-marca));
+}
 .csa-auth h1 { font-size: clamp(28px, 3.5vw, 48px); line-height: 1.15; margin: 16px 0 24px; }
 .csa-auth p { line-height: 1.6; }
 .csa-auth__etiqueta { font-size: 11px; font-weight: 700; letter-spacing: 2px; color: var(--csa-vermelho); }
@@ -17,7 +33,7 @@
 .csa-auth__alternar { width: 100%; margin-top: 20px; padding: 10px; background: none; border: 0; color: var(--csa-azul); }
 #csa-auth-mensagem { color: var(--csa-vermelho); }
 button:disabled { opacity: .6; cursor: wait; }
-@media (max-width: 760px) { .csa-auth { grid-template-columns: 1fr; } .csa-auth__marca { gap: 20px; padding: 24px; } .csa-auth__marca h1 { font-size: 26px; } .csa-auth__assinatura { display: none; } }
+@media (max-width: 760px) { .csa-auth { grid-template-columns: minmax(0, 1fr); } .csa-auth__marca { gap: 20px; padding: 24px; } .csa-auth__marca h1 { font-size: 26px; } .csa-auth__marca .csa-auth__assinatura { display: none; } }
 
 @media (min-width: 1020px) {
   body[data-csa-interface].csa-auth .csa-auth__marca h1 { max-width: 620px; font-size: clamp(40px, 3.5vw, 48px); line-height: 1.15; }

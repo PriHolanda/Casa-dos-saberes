@@ -128,3 +128,18 @@
     body[data-csa-interface] .csa-exposicoes-edicao__entradas label { font-size: 18px; line-height: 1.4; }
     body[data-csa-interface] .csa-exposicoes-edicao__acoes { gap: 16px; margin-top: 32px; }
 }
+
+@media screen and (min-width: 1112px) {
+  body[data-csa-interface] .csa-exposicoes { padding-block: 24px; }
+  body[data-csa-interface] .csa-exposicoes__secoes { margin-top: 20px; }
+  .csa-exposicoes-edicao__voltar { margin-block: 0 12px; }
+  .csa-exposicoes-edicao__cabecalho { margin-bottom: 12px; }
+  body[data-csa-interface] .csa-exposicoes-edicao__painel { gap: 16px; padding-block: 16px; }
+  body[data-csa-interface] :is(.csa-exposicoes-edicao__salas, .csa-exposicoes-edicao__campos) { padding-block: 16px; }
+  .csa-exposicoes-edicao__titulo { margin-bottom: 16px; }
+  .csa-exposicoes-edicao__entradas input { margin-bottom: 12px; }
+  body[data-csa-interface] .csa-exposicoes-edicao__acoes { margin-top: 12px; }
+  .csa-exposicoes-sucesso { margin-top: 40px; }
+  .csa-exposicoes-sucesso > div { padding-block: 48px; }
+  .csa-exposicoes-sucesso .csa-visitas-botao { margin-top: 12px; }
+}

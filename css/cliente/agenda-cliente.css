@@ -450,18 +450,18 @@ input[type="checkbox"] {
 
 /* Lateral */
 .csa-event-lateral {
-  border-color: #0D3B63;
+  border-color: var(--csa-texto-lateral);
 }
 
 .csa-event-lateral .csa-event-hour,
 .csa-event-lateral .csa-event-reserve {
-  background-color: #0D3B63;
+  background-color: var(--csa-texto-lateral);
 }
 
 .csa-event-lateral .csa-event-space,
 .csa-event-lateral .csa-event-details,
 .csa-event-lateral .csa-event-message {
-  color: #584E4E;
+  color: var(--csa-texto-lateral);
 }
 
 /* Exposição */
@@ -890,4 +890,91 @@ input[type="checkbox"] {
     body[data-csa-interface]:has(.csa-agenda-cliente) .csa-event-message,
     body[data-csa-interface]:has(.csa-agenda-cliente) .csa-event-reserve,
     body[data-csa-interface]:has(.csa-agenda-cliente) .csa-event-capacity { font-size: 16px; }
+}
+
+@media screen and (min-width: 1300px) and (min-height: 800px) and (not (pointer: coarse)) {
+  .csa-agenda-publica > .csa-agenda-cliente { display: flex; }
+  body[data-csa-interface].csa-agenda-publica .csa-agenda-cliente > .csa-agenda {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-height: 0;
+    padding: 20px var(--csa-agenda-publica-margem);
+  }
+  .csa-agenda-publica .csa-period-date {
+    flex-wrap: wrap;
+    margin-top: 12px;
+    padding: 10px 16px;
+  }
+  .csa-agenda-publica .csa-date-picker { margin-left: 0; }
+  .csa-agenda-publica .csa-period-filter {
+    flex-shrink: 0;
+    width: fit-content;
+    max-width: 100%;
+    margin-top: 12px;
+    padding: 4px;
+  }
+  body[data-csa-interface].csa-agenda-publica .csa-schedule {
+    flex: 1;
+    min-height: 0;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-content: start;
+    gap: 16px 24px;
+    margin-top: 12px;
+    padding: 12px;
+    overflow: auto;
+  }
+  .csa-agenda-publica .csa-schedule > [role="status"] { grid-column: 1 / -1; }
+  .csa-agenda-publica .csa-period-night,
+  .csa-agenda-publica .csa-schedule:not(:has(> .csa-period-morning:not([hidden]) + .csa-period-afternoon:not([hidden]))) > .csa-period {
+    grid-column: 1 / -1;
+  }
+  .csa-agenda-publica .csa-period {
+    min-width: 0;
+    padding: 10px;
+    border: 1px solid var(--csa-cinza-borda);
+  }
+  .csa-agenda-publica .csa-period-header { margin-bottom: 8px; }
+  .csa-agenda-publica .csa-events {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 335px), 1fr));
+    gap: 8px;
+  }
+  .csa-agenda-publica .csa-event { min-height: 68px; }
+  .csa-agenda-publica .csa-event-available .csa-event-hour {
+    flex-basis: 10px;
+    padding: 0;
+  }
+  .csa-agenda-publica .csa-event-info {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-content: center;
+    align-items: center;
+    gap: 2px 12px;
+    padding: 6px 10px;
+  }
+  .csa-agenda-publica :is(.csa-event-space, .csa-event-name) {
+    grid-column: 1;
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+  .csa-agenda-publica :is(.csa-event-actions, .csa-event-details) {
+    grid-area: 1 / 2 / 3;
+    width: auto;
+  }
+  .csa-agenda-publica .csa-event-reserve {
+    padding-inline: 10px;
+    text-align: center;
+  }
+}
+
+@media screen and (min-width: 1600px) and (min-height: 800px) and (not (pointer: coarse)) {
+  body[data-csa-interface].csa-agenda-publica .csa-agenda-cliente > .csa-agenda {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto auto minmax(0, 1fr);
+    column-gap: 16px;
+  }
+  .csa-agenda-publica :is(.csa-agenda-kicker, .csa-agenda-title, .csa-schedule) { grid-column: 1 / -1; }
+  .csa-agenda-publica .csa-period-filter { align-self: center; }
 }

@@ -14,7 +14,7 @@
   <script src="../../js/navbar.js" defer></script>
 </head>
 
-<body data-csa-interface>
+<body data-csa-interface class="csa-agenda-publica">
   <csa-navbar area="usuario"></csa-navbar>
 
   <img src="../../assets/cegoaderaldo-boneco.png" alt="cego aderaldo" class="csa-cegoaderaldo">
@@ -89,7 +89,7 @@
         <button class="csa-filter-btn" type="button">Noite</button>
       </div>
 
-      <div class="csa-schedule">
+      <div class="csa-schedule" role="region" aria-label="Programação por turno" tabindex="0">
         <p id="csa-programacao-mensagem" role="status">Carregando programação…</p>
 
         <!-- ================= MANHÃ ================= -->

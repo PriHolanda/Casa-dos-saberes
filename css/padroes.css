@@ -288,3 +288,32 @@ body[data-csa-interface] .csa-visita-detalhe__quadro:last-child { grid-column: 1
     line-height: var(--csa-ui-linha);
   }
 }
+
+@media screen and (min-width: 1300px) and (min-height: 800px) and (not (pointer: coarse)) {
+  body.csa-agenda-publica {
+    --csa-agenda-publica-margem: clamp(32px, 5vw, 80px);
+    display: grid;
+    grid-template-rows: auto auto minmax(0, 1fr);
+    height: 100dvh;
+    min-height: 0;
+  }
+  .csa-agenda-publica > csa-navbar { grid-row: 1; }
+  .csa-agenda-publica > :is(.csa-hero, .csa-vp-hero) { grid-row: 2; }
+  .csa-agenda-publica > main {
+    grid-row: 3;
+    min-width: 0;
+    min-height: 0;
+  }
+  body[data-csa-interface].csa-agenda-publica :is(.csa-hero-content, .csa-vp-hero > div:first-child) {
+    width: 100%;
+    min-height: 176px;
+    padding: 16px var(--csa-agenda-publica-margem);
+  }
+  body[data-csa-interface].csa-agenda-publica :is(.csa-hero-text, .csa-vp-hero p) {
+    max-width: none;
+    min-height: 0;
+    margin-top: 8px;
+  }
+  .csa-agenda-publica .csa-hero-text br,
+  .csa-agenda-publica .csa-hero > .csa-barra { display: none; }
+}
