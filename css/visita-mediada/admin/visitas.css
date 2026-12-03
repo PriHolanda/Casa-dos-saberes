@@ -262,7 +262,6 @@ body[data-csa-interface].csa-visitas--formulario .csa-visita-editor__painel .csa
 .csa-visita-detalhe__acoes { display: flex; justify-content: center; gap: 7px; margin-top: 36px; }
 .csa-visita-detalhe__acoes button { width: min(45%, 169px); min-height: 50px; font-size: 20px; }
 .csa-visita-detalhe__acoes [data-acao="aprovar"] { background: var(--csa-visitas-verde); }
-.csa-visita-detalhe__cancelar-complemento { display: none; }
 .csa-visita-detalhe .csa-visitas-aviso { margin-inline: 10px; }
 .csa-visita-horario-form {
   display: grid;
@@ -362,7 +361,6 @@ body[data-csa-interface].csa-visitas--formulario .csa-visita-editor__painel .csa
   .csa-visita-detalhe__quadro:last-child .csa-visita-detalhe__colunas { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; }
   .csa-visita-detalhe__acoes { margin-top: 60px; }
   .csa-visita-detalhe__acoes [data-acao="cancelar"] { width: min(100%, 200px); }
-  .csa-visita-detalhe__cancelar-complemento { display: inline; }
 }
 
 @media (min-width: 1200px) and (not (pointer: coarse)) {

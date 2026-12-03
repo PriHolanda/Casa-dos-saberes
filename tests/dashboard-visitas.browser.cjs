@@ -388,6 +388,7 @@ let ws;
     }
     await avaliar("document.querySelector('[data-visita-id=\"6\"]').click()");
     await conferirBotoesAcao();
+    assert.equal(await avaliar("document.querySelector('[data-acao=cancelar]').textContent"), 'Cancelar Visita');
     assert.ok(await avaliar("document.querySelector('.csa-visita-detalhe__fechar').getBoundingClientRect().left > document.getElementById('csa-visita-detalhe-titulo').getBoundingClientRect().left"));
     assert.equal(await avaliar("document.getElementById('csa-visita-detalhe-aviso').hidden"), true);
     await avaliar("document.querySelector('[data-acao=aprovar]').click()");
