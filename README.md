@@ -128,7 +128,7 @@ Inicie o Keycloak e o FastAPI no repositório do backend. Em seguida, execute aq
 ./scripts/iniciar.sh
 ```
 
-Abra http://127.0.0.1:3000/ para entrar ou criar uma conta. O Dashboard Administrativo reúne os agendamentos, e a tela Sugestões de Pauta permite gerenciar os eventos. As duas telas usam a API por padrão. Para abrir uma demonstração local, acrescente `?demo=1` à URL.
+Abra http://127.0.0.1:3000/ para entrar ou criar uma conta. O Dashboard Administrativo reúne os agendamentos, e a tela Solicitações de Pauta permite gerenciar os eventos. As duas telas usam a API por padrão. Para abrir uma demonstração local, acrescente `?demo=1` à URL.
 
 Veja o [passo a passo dos serviços](scripts/README.md) e os [contratos e ajustes necessários no backend](docs/integracao-backend.md). Para executar os testes com Node.js, use `./scripts/testar.sh`.
 
