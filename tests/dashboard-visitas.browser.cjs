@@ -29,8 +29,9 @@ let ws;
   let falharVisitas = false;
   let horariosInvalidos = false;
   let recusarEnvio = true;
+  let eventosPublicados = [];
   let eventos = [
-    { id: 1, origem: 'administrativo', titulo: 'Campeonato de Farmar Aura', descricao: 'Apresentação cultural para a comunidade.', responsavel: 'João Ferreira da Silva', celular: '(85) 12345-6789', espaco_id: 1, publico_estimado: 100, classificacao_indicativa: 'Livre', status: 'aceito', data_inicio: '2026-09-21T09:00:00', data_fim: '2026-09-21T12:00:00' },
+    { id: 1, origem: 'administrativo', titulo: 'Campeonato de Farmar Aura', descricao: 'Apresentação cultural para a comunidade.', responsavel: 'João Ferreira da Silva', celular: '(85) 12345-6789', espaco_id: 1, publico_estimado: 100, classificacao_indicativa: 'Livre', link_complementar: 'https://example.com/proposta/' + 'a'.repeat(100), status: 'aceito', data_inicio: '2026-09-21T09:00:00', data_fim: '2026-09-21T12:00:00' },
     { id: 2, origem: 'solicitacao_publica', arquivo_pdf_id: 5, titulo: 'Apresentação da banda', descricao: 'Apresentação musical para a comunidade.', espaco_id: 2, status: 'aceito', data_inicio: '2026-09-21T10:00:00', data_fim: '2026-09-21T12:00:00' },
     { id: 3, origem: 'solicitacao_publica', titulo: 'Apresentação legal', descricao: 'Atividade cultural para a comunidade.', responsavel: 'Maria da Silva', espaco_id: 3, status: 'pendente', data_inicio: '2026-09-21T14:00:00', data_fim: '2026-09-21T16:00:00' }
   ];
@@ -54,6 +55,11 @@ let ws;
       if (request.method === 'OPTIONS') { body = null; code = 204; }
       else if (rota === '/usuarios/me') body = { id: 1, nome: 'Admin' };
       else if (rota === '/eventos/' && request.method === 'GET') body = { eventos };
+      else if (rota === '/eventos/aceitos') body = { eventos: eventosPublicados };
+      else if (rota === '/disponibilidade') body = {
+        data: url.searchParams.get('data'), espaco_id: Number(url.searchParams.get('espaco_id')),
+        duracao_minima_horas: 2, duracao_maxima_horas: 3, horarios_reservaveis: []
+      };
       else if (rota.endsWith('/status') && request.method === 'PATCH') {
         const id = Number(rota.split('/')[2]);
         const registros = rota.startsWith('/visitas/') ? visitas : eventos;
@@ -127,6 +133,22 @@ let ws;
     await new Promise(resolve => setTimeout(resolve, 250));
     const captura = await cmd('Page.captureScreenshot', { captureBeyondViewport: true });
     writeFileSync(path.join(perfil, `${nome}.png`), Buffer.from(captura.data, 'base64'));
+  };
+  const conferirCamposEvento = async width => {
+    assert.deepEqual(await avaliar(`(() => {
+      const dados = document.querySelector('.csa-painel__dados--evento');
+      const campos = new Map([...dados.querySelectorAll('.csa-painel__campo')].map(no => [no.firstElementChild.textContent, no.lastElementChild.getBoundingClientRect()]));
+      const campo = rotulo => campos.get(rotulo);
+      const alinhados = (a, b) => Math.abs(campo(a).top - campo(b).top) < 1 && Math.abs(campo(a).bottom - campo(b).bottom) < 1;
+      const largura = dados.getBoundingClientRect().width;
+      return {
+        camposLargos: ['Nome do Evento', 'Espaço', 'Descrição', ...(campos.has('Link da proposta') ? ['Link da proposta'] : [])]
+          .every(rotulo => Math.abs(campo(rotulo).width - largura) < 1),
+        contatoOrganizado: largura >= 280 ? alinhados('Solicitante', 'Celular') : campo('Solicitante').bottom <= campo('Celular').top,
+        dataAlinhada: alinhados('Turno', 'Data'),
+        semCorteLateral: dados.scrollWidth <= dados.clientWidth
+      };
+    })()`), { camposLargos: true, contatoOrganizado: true, dataAlinhada: true, semCorteLateral: true }, `Detalhes do evento em ${width}px`);
   };
   const estilosAdministrativos = async () => avaliar(`({
     pdf: ['width','height','fontFamily','fontSize','fontWeight','color','backgroundColor','border','borderRadius','padding','gap'].map(propriedade=>getComputedStyle(document.querySelector('.csa-exportar-pdf'))[propriedade]),
@@ -234,7 +256,96 @@ let ws;
     await esperar("location.pathname.endsWith('/admin/agenda.html') && document.readyState==='complete' && document.querySelector('.csa-event-card--visita')");
     await conferirConsulta();
   };
-  for (const width of [1512, 402, 320, 768]) {
+  const sugestao = eventos.find(evento => evento.id === 3);
+  sugestao.email = 'responsavel@example.com';
+  await cmd('Emulation.setDeviceMetricsOverride', { width: 1512, height: 900, deviceScaleFactor: 1, mobile: false });
+  await abrir('pages/admin/sugestoes-pauta.html');
+  await esperar("document.querySelector('.csa-grid [data-evento-id=\"3\"]')");
+  await avaliar("document.querySelector('.csa-grid [data-evento-id=\"3\"]').click(); document.querySelector('[data-acao=negar]').click()");
+  assert.match(await avaliar("document.getElementById('csa-recusa-destino').textContent"), /responsavel@example.com/);
+  await avaliar("document.querySelector('[data-acao=voltar-recusa]').click()");
+  assert.equal(await avaliar("document.getElementById('csa-form-recusa').hidden"), true);
+  await avaliar(`{
+    document.querySelector('[data-acao=negar]').click();
+    const form = document.getElementById('csa-form-recusa');
+    form.elements.motivo_recusa.value = '   ';
+    form.requestSubmit();
+  }`);
+  assert.match(await avaliar("document.querySelector('#csa-painel [role=alert]').textContent"), /Informe o motivo/);
+  const decisoes = () => requisicoes.filter(req => req.rota === '/eventos/3/status' && req.metodo === 'PATCH');
+  assert.equal(decisoes().length, 0);
+  await avaliar(`{
+    const form = document.getElementById('csa-form-recusa');
+    form.elements.motivo_recusa.value = '  A proposta ficou fora do tema da programação.  ';
+    form.requestSubmit();
+  }`);
+  await esperar("csaDadosAgenda.buscarEvento('3').status === 'negado' && !document.getElementById('csa-form-recusa')");
+  assert.equal(decisoes().length, 1);
+  assert.equal(sugestao.motivo_recusa, 'A proposta ficou fora do tema da programação.');
+  sugestao.status = 'pendente';
+  delete sugestao.motivo_recusa;
+  delete sugestao.email;
+
+  const agendaCliente = 'pages/cliente/agenda-cliente.html?data=2026-09-21';
+  sugestao.periodicidade = 'Semanal';
+  sugestao.data_fim_recorrencia = '2026-09-28';
+  await abrir('pages/admin/sugestoes-pauta.html');
+  await esperar("document.querySelector('.csa-grid [data-evento-id=\"3\"]')");
+  await avaliar("document.querySelector('.csa-grid [data-evento-id=\"3\"]').click(); document.querySelector('[data-acao=aprovar]').click()");
+  await esperar("csaDadosAgenda.buscarEvento('3').status === 'aceito'");
+  await avaliar("document.querySelector('[data-direcao=\"1\"]').click()");
+  await avaliar("document.querySelector('.csa-grid [data-evento-id=\"3\"][data-evento-inicio^=\"2026-09-28\"]').click()");
+  assert.match(await avaliar("document.querySelector('#csa-painel .csa-painel__metadados').textContent"), /28 de setembro de 2026/);
+
+  // A aba do cliente busca novamente a publicação ao trocar de dia, sem recarregar a página.
+  await abrir(agendaCliente);
+  await esperar("document.getElementById('csa-programacao-mensagem').textContent.includes('Nenhuma opção')");
+  eventosPublicados = ['2026-09-21', '2026-09-28'].map(data => ({
+    ...sugestao, ocorrencia_id: `3:${data}`, data_inicio: `${data}T14:00:00`, data_fim: `${data}T16:00:00`
+  }));
+  await avaliar("const dataAgenda = document.querySelector('.csa-date-input'); dataAgenda.value = '2026-09-28'; dataAgenda.dispatchEvent(new Event('change'))");
+  await esperar("document.querySelector('.csa-event-details[href*=\"ocorrenciaId=3%3A2026-09-28\"]')");
+  eventosPublicados = [];
+  sugestao.status = 'pendente';
+  delete sugestao.periodicidade;
+  delete sugestao.data_fim_recorrencia;
+
+  for (const [width, height] of [[1920, 1080], [1512, 900], [1024, 800], [320, 700]]) {
+    await cmd('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: width < 769 });
+    await abrir('pages/admin/sugestoes-pauta.html?demo=1');
+    const existente = "[...document.querySelectorAll('[data-evento-id=\"demo-evento-1\"]')].find(no => no.getClientRects().length)";
+    await esperar(existente);
+    await avaliar(`${existente}.click()`);
+    await conferirCamposEvento(width);
+    await capturar(`pautas-detalhes-${width}`);
+    await avaliar("document.querySelector('[data-fechar-painel]').click()");
+    const gatilho = "[...document.querySelectorAll('[data-acao=adicionar-evento]')].find(no => no.getClientRects().length)";
+    await esperar(gatilho);
+    await avaliar(`${gatilho}.click()`);
+    await esperar("document.querySelector('#csa-form-evento [type=submit]')");
+    await avaliar("document.getElementById('csa-painel').getAnimations().forEach(animacao => animacao.finish())");
+    assert.deepEqual(await avaliar(`(() => {
+      const painel = document.getElementById('csa-painel');
+      const calendario = document.querySelector('.csa-dashboard-calendario');
+      const campos = painel.querySelector('.csa-painel__campos');
+      const espaco = campos.querySelector('[name=espacoId]').getBoundingClientRect();
+      const classificacao = campos.querySelector('[name=classificacao]').getBoundingClientRect();
+      return {
+        posicao: getComputedStyle(painel).position,
+        aoLadoDaAgenda: painel.getBoundingClientRect().left >= calendario.getBoundingClientRect().right,
+        camposSemCorteLateral: campos.scrollWidth <= campos.clientWidth,
+        seletoresAlinhados: espaco.bottom === classificacao.bottom
+      };
+    })()`), {
+      posicao: width >= 1112 ? 'static' : width >= 769 ? 'sticky' : 'fixed',
+      aoLadoDaAgenda: width >= 769,
+      camposSemCorteLateral: true,
+      seletoresAlinhados: width !== 1024
+    }, `${width} × ${height}`);
+    await avaliar("document.querySelector('#csa-form-evento [data-fechar-painel]').click()");
+    assert.ok(await avaliar("document.getElementById('csa-painel').hidden"));
+  }
+  for (const width of [1920, 1512, 402, 320, 768]) {
     await cmd('Emulation.setDeviceMetricsOverride', { width, height: 1100, deviceScaleFactor: 1, mobile: width <= 768 });
     await abrir('pages/admin/agenda.html');
     await esperar("document.getElementById('csa-indicador-total').textContent === '7'");
@@ -242,11 +353,12 @@ let ws;
     assert.equal(await avaliar("document.getElementById('csa-indicador-pendentes').textContent"), '2');
     assert.equal(await avaliar("document.getElementById('csa-indicador-pautas').textContent"), '2');
     assert.ok(await avaliar('document.documentElement.scrollWidth <= innerWidth'), `Overflow dashboard ${width}`);
-    if (width === 1512) {
-      await avaliar("document.querySelector('[data-evento-id=\"1\"]').click()");
-      assert.equal(await avaliar("document.getElementById('csa-painel').hidden"), false);
+    await avaliar("[...document.querySelectorAll('[data-evento-id=\"1\"]')].find(no => no.getClientRects().length).click()");
+    assert.equal(await avaliar("document.getElementById('csa-painel').hidden"), false);
+    if (width > 768) {
       assert.ok(await avaliar("document.getElementById('csa-painel').getBoundingClientRect().left > document.getElementById('csa-agenda').getBoundingClientRect().left"));
     }
+    await conferirCamposEvento(width);
     await capturar(`dashboard-${width}`);
     await conferirConsulta();
     await testarFiltroDashboard(3, 4, 2);
@@ -333,6 +445,41 @@ let ws;
   assert.ok(await avaliar("sessionStorage.getItem('csa-visita-rascunho').includes('Maria da Silva')"));
   await avaliar("document.querySelector('[data-csa-voltar]').click()");
   await esperar("document.querySelector('[name=responsavel]')?.value === 'Maria da Silva'");
+  const descricaoVisita = 'A turma vai relacionar a exposição às atividades desenvolvidas em sala de aula. ';
+  Object.assign(visitas.find(visita => visita.id === 4), {
+    nome_responsavel: 'Maria da Silva', telefone: '85999999999', email: 'maria@example.com',
+    formacao: 'Licenciatura em Artes Visuais', disciplina: 'Arte e Cultura',
+    endereco: 'Rua do Centro, 120, Quixadá', natureza_instituicao: 'publica', grau_escolaridade: 'Ensino Fundamental', curso_semestre: 'Nono ano',
+    local: 'Sala expositiva', quantidade_pessoas: 30, faixa_etaria: '13 a 15 anos', composicao_grupo: 'Estudantes',
+    possui_pcd: true, quantidade_pcd: 2, trabalho: descricaoVisita.repeat(6), primeira_visita: 'Sim',
+    objetivo: descricaoVisita.repeat(6), preparacao: descricaoVisita.repeat(6), observacoes: descricaoVisita.repeat(4)
+  });
+  await cmd('Emulation.setDeviceMetricsOverride', { width: 1920, height: 1080, deviceScaleFactor: 1, mobile: false });
+  await abrir('pages/visita-mediada/admin/visitas.html?dia=2026-09-24');
+  await esperar("document.querySelector('[data-visita-id=\"4\"]')");
+  await avaliar("document.querySelector('[data-visita-id=\"4\"]').click()");
+  await capturar('detalhe-visita-1920x1080');
+  const medidasDetalhe = await avaliar(`(() => {
+    const dialogo = document.getElementById('csa-visita-detalhe');
+    const dados = document.getElementById('csa-visita-detalhe-dados');
+    const painel = dialogo.firstElementChild.getBoundingClientRect();
+    const acoes = dialogo.querySelector('.csa-visita-detalhe__acoes');
+    return {
+      aberto: dialogo.open,
+      dialogoSemRolagem: dialogo.scrollHeight <= dialogo.clientHeight,
+      dadosSemRolagem: dados.scrollHeight <= dados.clientHeight,
+      painelNaTela: painel.top >= 0 && painel.bottom <= innerHeight,
+      acoesNaTela: acoes.getBoundingClientRect().bottom <= innerHeight,
+      campos: dados.querySelectorAll('dd').length,
+      acoesVisiveis: acoes.querySelectorAll('button:not([hidden])').length
+    };
+  })()`);
+  assert.deepEqual(medidasDetalhe, {
+    aberto: true, dialogoSemRolagem: true, dadosSemRolagem: true,
+    painelNaTela: true, acoesNaTela: true, campos: 21, acoesVisiveis: 4
+  }, await avaliar(`JSON.stringify([...document.querySelectorAll('#csa-visita-detalhe, #csa-visita-detalhe-dados, .csa-visita-detalhe__quadro, .csa-visita-detalhe__colunas')].map(no => ({
+    classe: no.className, altura: no.clientHeight, conteudo: no.scrollHeight, colunas: getComputedStyle(no).gridTemplateColumns
+  })))`));
   await abrir('pages/visita-mediada/admin/visitas.html?dia=2026-09-21&visitaId=1');
   await esperar("document.getElementById('csa-visita-detalhe').open");
   assert.ok(await avaliar("document.getElementById('csa-visita-detalhe-dados').textContent.includes('Universidade Federal do Ceará')"));

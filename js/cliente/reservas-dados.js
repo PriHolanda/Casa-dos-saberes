@@ -77,10 +77,11 @@ const csaDadosReservas = (() => {
     if (id !== formulario.id) throw new Error('Formulário não encontrado.');
     const definicao = structuredClone(formulario);
     if (comReserva) {
-      const limites = { responsavel: { minimo: 3, limite: 150 }, instituicao: { minimo: 3, limite: 150 },
+      const ajustes = { responsavel: { minimo: 3, limite: 150 }, instituicao: { minimo: 3, limite: 150 },
         telefone: { minimo: 5 }, proposta: { limiteBytes: 30 * 1024 * 1024 },
+        publico: { obrigatoria: false, mobile: undefined },
         'link-proposta': { limite: 500 } };
-      definicao.perguntas.forEach(pergunta => Object.assign(pergunta, limites[pergunta.id]));
+      definicao.perguntas.forEach(pergunta => Object.assign(pergunta, ajustes[pergunta.id]));
       definicao.perguntas.unshift(
         { id: 'titulo', tipo: 'aberta', titulo: 'Título do evento', campo: 'text',
           obrigatoria: true, minimo: 3, limite: 150, coluna: 'principal', ordem: 1 },

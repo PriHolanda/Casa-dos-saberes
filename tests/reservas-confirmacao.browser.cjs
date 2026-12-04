@@ -177,9 +177,26 @@ let ws;
   await clicar(confirmar);
   await esperar("document.getElementById('csa-confirmacao-estado').textContent.includes('Escolha um espaço e horário na agenda')");
 
+  await cmd('Page.addScriptToEvaluateOnNewDocument', { source: `
+    const fetchReal = window.fetch;
+    window.fetch = async (url, opcoes) => {
+      const rota = new URL(url, location.href);
+      if (rota.pathname !== '/disponibilidade') return fetchReal(url, opcoes);
+      const espacoId = Number(rota.searchParams.get('espaco_id'));
+      return Response.json({ data: rota.searchParams.get('data'), espaco_id: espacoId, capacidade: espacoId === 6 ? 50 : 32,
+        duracao_minima_horas: 2, duracao_maxima_horas: 3,
+        horarios_reservaveis: [{ data_inicio: '2099-06-01T08:00:00', data_fim: '2099-06-01T12:00:00' }] });
+    };` });
   const reserva = new URL('pages/cliente/reservas.html?espacoId=1&data=2099-06-01&turno=morning&inicio=08%3A00&fim=11%3A00', base);
+  const salaSemCapacidade = new URL(reserva);
+  salaSemCapacidade.searchParams.set('espacoId', '6');
+  const campoPublico = "document.querySelector('[name=publico]')";
+  await cmd('Page.navigate', { url: salaSemCapacidade.href });
+  await esperar(`${campoPublico}?.value === '50'`);
+  assert.equal(await avaliar(campoPublico + '.readOnly'), true);
   await cmd('Page.navigate', { url: reserva.href });
-  await esperar("document.querySelector('[name=titulo]')");
+  await esperar(`${campoPublico}?.value === '32'`);
+  assert.equal(await avaliar(campoPublico + '.readOnly'), true);
   const campoData = "document.querySelector('[name=data-fim-recorrencia]')";
   assert.equal(await avaliar(campoData + '.disabled'), true);
   await clicar("document.querySelector('[name=periodicidade][value=mensal]')");
@@ -200,10 +217,11 @@ let ws;
   await avaliar(campoData + ".value='2099-07-13'; document.getElementById('csa-reservas-form').requestSubmit()");
   await esperar(confirmar + ' !== null');
   assert.match(await avaliar(resumo), /Auditório.*08:00 às 11:00/);
+  assert.match(await avaliar(resumo), /Público estimado32/);
   assert.match(await avaliar(resumo), /Data final da recorrência13 de julho de 2099/);
   await avaliar(`window.fetch = async (url, opcoes) => {
     if (new URL(url).pathname === '/disponibilidade') {
-      return Response.json({ data: '2099-06-01', espaco_id: 1, duracao_minima_horas: 2, duracao_maxima_horas: 3,
+      return Response.json({ data: '2099-06-01', espaco_id: 1, capacidade: 32, duracao_minima_horas: 2, duracao_maxima_horas: 3,
         horarios_reservaveis: [{ data_inicio: '2099-06-01T08:00:00', data_fim: '2099-06-01T12:00:00' }] });
     }
     const arquivo = opcoes.body.get('arquivo');
@@ -216,6 +234,7 @@ let ws;
   assert.equal(new URL(pedido.url).pathname, '/eventos/');
   assert.equal(pedido.metodo, 'POST');
   assert.equal(pedido.dados.espaco_id, 1);
+  assert.equal(pedido.dados.publico_estimado, 32);
   assert.equal(pedido.dados.data_inicio, '2099-06-01T08:00:00');
   assert.equal(pedido.dados.data_fim, '2099-06-01T11:00:00');
   assert.equal(pedido.dados.periodicidade, 'Mensal');

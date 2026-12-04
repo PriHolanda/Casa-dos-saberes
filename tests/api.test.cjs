@@ -161,18 +161,47 @@ test('status de eventos usa PATCH e preserva os dados da proposta', async () => 
     : resposta({ ...evento, ...JSON.parse(opcoes.body) }));
   autenticar(a);
   await a.rodar('csaDadosAgenda.carregar()');
+  await assert.rejects(a.rodar("csaDadosAgenda.atualizarStatus('7', 'negado')"), /Informe o motivo da recusa/);
+  assert.equal(a.chamadas.length, 1);
   for (const status of ['aceito', 'negado']) {
-    await a.rodar(`csaDadosAgenda.atualizarStatus('7', '${status}')`);
+    const motivo = 'A proposta ficou fora do tema da programação.';
+    await a.rodar(status === 'negado'
+      ? `csaDadosAgenda.atualizarStatus('7', 'negado', ${JSON.stringify(`  ${motivo}  `)})`
+      : "csaDadosAgenda.atualizarStatus('7', 'aceito')");
     const pedido = a.chamadas.at(-1);
     assert.match(pedido.url, /\/eventos\/7\/status$/);
     assert.equal(pedido.method, 'PATCH');
     assert.equal(pedido.headers.Authorization, 'Bearer token-teste');
-    assert.deepEqual(JSON.parse(pedido.body), { status });
+    assert.deepEqual(JSON.parse(pedido.body), status === 'negado' ? { status, motivo_recusa: motivo } : { status });
     assert.equal(a.rodar("csaDadosAgenda.buscarEvento('7').status"), status);
     for (const [campo, valor] of Object.entries(complemento)) {
       assert.equal(a.rodar("csaDadosAgenda.buscarEvento('7').complemento")[campo], valor);
     }
   }
+});
+
+test('agenda administrativa exibe ocorrências aprovadas sem alterar o registro da série', async () => {
+  const semanal = { ...registro, status: 'pendente', periodicidade: 'Semanal', data_fim_recorrencia: '2026-11-22' };
+  const mensal = { ...registro, id: 8, status: 'aceito', periodicidade: 'Mensal', data_fim_recorrencia: '2027-03-31',
+    data_inicio: '2027-01-31T09:00:00', data_fim: '2027-01-31T11:00:00' };
+  const a = ambiente((url, opcoes) => opcoes.method === 'GET'
+    ? resposta({ eventos: [semanal, mensal] })
+    : resposta({ ...semanal, ...JSON.parse(opcoes.body) }));
+  autenticar(a);
+  await a.rodar('csaDadosAgenda.carregar()');
+  const ocorrencias = (inicio, fim = inicio) => JSON.parse(a.rodar(`JSON.stringify(csaDadosAgenda.consultarPeriodo('${inicio}', '${fim}').eventos.map(e => e.inicio))`));
+  assert.deepEqual(ocorrencias('2026-11-15'), []);
+
+  await a.rodar("csaDadosAgenda.atualizarStatus('7', 'aceito')");
+  assert.deepEqual(ocorrencias('2026-11-08', '2026-11-29'), [
+    '2026-11-08T09:00:00', '2026-11-15T09:00:00', '2026-11-22T09:00:00'
+  ]);
+  assert.equal(a.rodar("csaDadosAgenda.buscarEvento('7', '2026-11-15T09:00:00').termino"), '2026-11-15T11:00:00');
+  assert.equal(a.rodar("csaDadosAgenda.buscarEvento('7').inicio"), semanal.data_inicio);
+  assert.deepEqual(ocorrencias('2027-02-01', '2027-04-30'), ['2027-02-28T09:00:00', '2027-03-31T09:00:00']);
+
+  await a.rodar("csaDadosAgenda.atualizarStatus('7', 'cancelado')");
+  assert.deepEqual(ocorrencias('2026-11-15', '2026-11-29'), []);
 });
 
 test('multipart preserva o arquivo e deixa o navegador gerar o limite do corpo', async () => {

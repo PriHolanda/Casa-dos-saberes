@@ -12,9 +12,9 @@ O frontend usa os controllers e schemas existentes em `~/programing/AgendamentoC
 | Perfil | `GET /usuarios/me` | Cabeçalho Bearer; recebe `id`, `nome`, `email` |
 | Listar eventos | `GET /eventos/` | Resposta `{ "eventos": [...] }` |
 | Eventos públicos | `GET /eventos/aceitos` | Sem autenticação |
-| Disponibilidade de espaço | `GET /disponibilidade?data=AAAA-MM-DD&espaco_id=ID` | Janelas reserváveis e limites de duração |
+| Disponibilidade de espaço | `GET /disponibilidade?data=AAAA-MM-DD&espaco_id=ID` | Janelas reserváveis, limites de duração e `capacidade` (50 pessoas se o espaço não tiver capacidade cadastrada) |
 | Cadastrar evento | `POST /eventos/` | JSON ou multipart com `dados` (JSON) e `arquivo` (PDF) |
-| Decidir sobre evento | `PATCH /eventos/{id}/status` | Cabeçalho Bearer e `{ "status": "aceito" }` ou `{ "status": "negado" }` |
+| Decidir sobre evento | `PATCH /eventos/{id}/status` | Cabeçalho Bearer. Para negar, envie `status: "negado"` e `motivo_recusa`, incluído no e-mail ao solicitante. |
 | Baixar PDF da proposta | `GET /eventos/{id}/proposta` | PDF privado para o papel `administrador` |
 | Alterar evento | `PUT /eventos/{id}` | Cabeçalho Bearer e `EventoUpdate` completo |
 | Excluir evento | `DELETE /eventos/{id}` | Cabeçalho Bearer; resposta 204, sem corpo |

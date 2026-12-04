@@ -91,6 +91,35 @@
 .csa-dashboard .csa-painel__metadados { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .csa-dashboard .csa-painel__metadados .csa-painel__campo { min-width: 0; }
 .csa-dashboard .csa-painel__metadados p { padding-inline: 7px; overflow-wrap: anywhere; }
+.csa-dashboard #csa-painel:has(.csa-painel__dados--evento) { container-type: inline-size; }
+.csa-painel__dados--evento { grid-template-columns: minmax(0, 1fr); }
+.csa-painel__dados--evento > :is(.csa-painel__campo--largo, .csa-painel__metadados, button) { grid-column: 1 / -1; }
+.csa-dashboard .csa-painel__dados--evento .csa-painel__metadados {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 10px 12px;
+}
+.csa-painel__dados--evento .csa-painel__metadados > :last-child { grid-column: 1 / -1; }
+.csa-dashboard .csa-painel__dados--evento .csa-painel__metadados p { padding-inline: 10px; }
+
+@supports (grid-template-rows: subgrid) {
+  .csa-painel__dados--evento .csa-painel__campo {
+    grid-row: span 2;
+    grid-template-rows: subgrid;
+    row-gap: 5px;
+  }
+}
+
+@container (min-width: 280px) {
+  .csa-dashboard .csa-painel__dados--evento { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 12px; }
+}
+
+@container (min-width: 340px) {
+  .csa-dashboard .csa-painel__dados--evento .csa-painel__metadados {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 7fr) minmax(0, 6fr);
+  }
+  .csa-painel__dados--evento .csa-painel__metadados > :last-child { grid-column: auto; }
+}
+
 .csa-dashboard .csa-vazio-turno { display: none; }
 .csa-pautas .csa-disponibilidade { padding: 6px; background: #f4f4f4; }
 .csa-pautas .csa-disponibilidade__titulo, .csa-pautas .csa-disponibilidade__icone { display: none; }
@@ -230,15 +259,6 @@
     min-width: 0;
     height: auto;
     background-color: #fff;
-  }
-  .csa-pautas .csa-painel__metadados {
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 6rem), 1fr));
-  }
-  .csa-pautas .csa-painel__metadados p {
-    overflow-wrap: normal;
-  }
-  .csa-pautas .csa-painel__metadados .csa-painel__campo {
-    grid-template-rows: auto 1fr;
   }
   body[data-csa-interface].csa-pautas #csa-painel input[type="time"] {
     padding-inline: 4px;
@@ -464,15 +484,12 @@
 }
 
 @container (min-width: 340px) {
-  .csa-dashboard .csa-painel__dados,
-  .csa-pautas .csa-painel__formulario {
+  .csa-dashboard .csa-painel__dados:not(.csa-painel__dados--evento) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: start;
     gap: 8px 12px;
   }
-  .csa-dashboard .csa-painel__dados > :is(:first-child, :last-of-type, .csa-painel__metadados, button),
-  .csa-pautas .csa-painel__formulario > :is(.csa-painel__linha, .csa-painel__acoes, .csa-painel__erro, label:has(textarea)) {
+  .csa-dashboard .csa-painel__dados:not(.csa-painel__dados--evento) > :is(:first-child, :last-of-type, .csa-painel__metadados, button) {
     grid-column: 1 / -1;
   }
-  .csa-pautas .csa-painel__linha { grid-template-columns: 2fr minmax(0, 1fr); }
 }

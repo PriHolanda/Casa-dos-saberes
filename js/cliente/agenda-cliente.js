@@ -1,4 +1,4 @@
-document.addEventListener('DOMContentLoaded', async () => {
+document.addEventListener('DOMContentLoaded', () => {
   const { espacos, lerDia, somarDias, intervalo } = csaAgendaModelo;
   const espacosReservaveis = espacos.filter(espaco => !espaco.legado);
   const { consultarEventos, consultarDisponibilidade, opcoesReserva, parametrosReserva } = csaProgramacao;
@@ -24,6 +24,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   let vagas;
   let erroVagas;
   let consulta = 0;
+  let consultaEventos = 0;
 
   function elemento(tag, classe = '', texto = '') {
     const no = document.createElement(tag);
@@ -113,8 +114,27 @@ document.addEventListener('DOMContentLoaded', async () => {
     atualizar();
   }
 
-  anterior.addEventListener('click', () => carregarVagas(somarDias(dia, -1)));
-  proxima.addEventListener('click', () => carregarVagas(somarDias(dia, 1)));
+  async function carregarEventos() {
+    const id = ++consultaEventos;
+    try {
+      const resultado = await consultarEventos();
+      if (id !== consultaEventos) return;
+      eventos = resultado;
+      erroEventos = '';
+    } catch (falha) {
+      if (id !== consultaEventos) return;
+      erroEventos = falha.message;
+    }
+    atualizar();
+  }
+
+  function carregarDia(data) {
+    carregarVagas(data);
+    carregarEventos();
+  }
+
+  anterior.addEventListener('click', () => carregarDia(somarDias(dia, -1)));
+  proxima.addEventListener('click', () => carregarDia(somarDias(dia, 1)));
   mobile.addEventListener('change', atualizar);
   disponibilidade.addEventListener('change', atualizar);
   escolher.addEventListener('click', () => {
@@ -128,7 +148,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   });
   seletor.addEventListener('change', () => {
     if (lerDia(seletor.value) === null) return;
-    carregarVagas(seletor.value);
+    carregarDia(seletor.value);
   });
   botoes.forEach((botao, indice) => botao.addEventListener('click', () => {
     filtro = indice === 0 ? 'todos' : periodos[indice - 1].id;
@@ -136,11 +156,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     atualizar();
   }));
 
-  carregarVagas(dia);
-  try {
-    eventos = await consultarEventos();
-  } catch (falha) {
-    erroEventos = falha.message;
-  }
-  atualizar();
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) carregarDia(dia);
+  });
+  carregarDia(dia);
 });

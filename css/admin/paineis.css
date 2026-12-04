@@ -99,6 +99,7 @@
 
 .csa-painel__formulario {
   grid-template-columns: minmax(0, 1fr);
+  container-type: inline-size;
 }
 
 .csa-painel__campo p {
@@ -116,6 +117,7 @@
 .csa-painel__formulario select,
 .csa-painel__formulario textarea {
   width: 100%;
+  min-width: 0;
   min-height: 38px;
   padding: 8px;
   border: 1px solid var(--csa-cinza-borda);
@@ -129,35 +131,41 @@
   resize: vertical;
 }
 
-.csa-painel__linha {
+#csa-recusa-destino {
+  color: var(--csa-cinza-texto);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.csa-painel__campos,
+.csa-painel__horarios {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 10px;
-  min-width: 0;
-  container-type: inline-size;
+  align-items: end;
+  gap: 12px;
 }
 
-.csa-painel__faixa-horario {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  align-items: center;
-  gap: 4px;
+.csa-painel__campo-largo,
+.csa-painel__campo-publico {
+  grid-column: 1 / -1;
 }
 
-.csa-painel__faixa-horario span {
-  font-weight: 400;
-}
-
-.csa-painel__faixa-horario input[type="time"] {
-  min-width: 0;
+.csa-painel__horarios input[type="time"] {
   padding-inline: 4px;
   font-variant-numeric: tabular-nums;
 }
 
-@container (max-width: 240px) {
-  .csa-painel__faixa-horario {
-    grid-template-columns: minmax(0, 1fr);
-  }
+@container (min-width: 245px) {
+  .csa-painel__horarios { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@container (min-width: 280px) {
+  .csa-painel__campos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@container (min-width: 370px) {
+  .csa-painel__horarios { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .csa-painel__campo-publico { grid-column: auto; }
 }
 
 .csa-painel__acoes {

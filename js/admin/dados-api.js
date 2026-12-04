@@ -1,5 +1,6 @@
 const csaDadosAgenda = (() => {
-  const { espacos, dataCivil } = csaAgendaModelo;
+  const { espacos, dataCivil, lerDia, lerDataHora } = csaAgendaModelo;
+  const diaMs = 86400000;
   const demonstracao = typeof location !== 'undefined' && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname) && new URLSearchParams(location.search).get('demo') === '1';
   const turnos = [
     { id: 'manha', nome: 'Manhã', inicio: 0, fim: 12 },
@@ -41,6 +42,43 @@ const csaDadosAgenda = (() => {
     return { ...complemento, email: evento.email ?? complemento?.email, status: evento.status || 'pendente', celular: evento.celular || null, titulo: evento.nome, descricao: evento.descricao, data_inicio: evento.inicio, data_fim: evento.termino,
       espaco_id: Number(evento.espacoId), responsavel: evento.solicitante || null,
       publico_estimado: evento.publico === '' ? null : Number(evento.publico), classificacao_indicativa: evento.classificacao || null };
+  }
+
+  function ocorrenciasNoPeriodo(evento, de, ate) {
+    const { periodicidade } = evento.complemento;
+    const limite = lerDia(evento.fimRecorrencia);
+    const cruzaPeriodo = (inicio, fim) => inicio < ate && fim > de;
+    if (evento.status !== 'aceito' || limite === null || !['Semanal', 'Mensal'].includes(periodicidade)) {
+      return cruzaPeriodo(evento.inicioMs, evento.terminoMs) ? [evento] : [];
+    }
+
+    const primeiroDia = lerDia(evento.inicio.slice(0, 10));
+    const diaDoMes = new Date(primeiroDia).getUTCDate();
+    const horaInicio = evento.inicioMs - primeiroDia;
+    const duracao = evento.terminoMs - evento.inicioMs;
+    const primeiroDiaConsultado = Math.max(primeiroDia, de - Math.ceil(duracao / diaMs) * diaMs);
+    const ultimoDiaConsultado = Math.min(limite, ate - diaMs);
+    const ocorrencias = [];
+    for (let dia = primeiroDiaConsultado; dia <= ultimoDiaConsultado; dia += diaMs) {
+      if (periodicidade === 'Semanal') {
+        if ((dia - primeiroDia) % (7 * diaMs) !== 0) continue;
+      } else {
+        const ultimoDiaMes = new Date(dia);
+        const diaAtual = ultimoDiaMes.getUTCDate();
+        ultimoDiaMes.setUTCMonth(ultimoDiaMes.getUTCMonth() + 1, 0);
+        // Mantém o dia original nos meses longos e usa o último dia nos meses curtos.
+        if (diaAtual !== Math.min(diaDoMes, ultimoDiaMes.getUTCDate())) continue;
+      }
+      const inicioMs = dia + horaInicio;
+      const terminoMs = inicioMs + duracao;
+      if (!cruzaPeriodo(inicioMs, terminoMs)) continue;
+      ocorrencias.push({
+        ...evento, inicioMs, terminoMs,
+        inicio: new Date(inicioMs).toISOString().slice(0, 19),
+        termino: new Date(terminoMs).toISOString().slice(0, 19)
+      });
+    }
+    return ocorrencias;
   }
   async function carregar() {
     if (demonstracao) {
@@ -92,14 +130,21 @@ const csaDadosAgenda = (() => {
     demonstracao,
     consultarVisitasDemonstracao: () => visitasDemonstracao.map(visita => ({ ...visita })),
     espacos, turnos, carregar, salvar, diasSemana: 7,
-    buscarEvento: id => eventos.find(e => e.id === String(id)),
-    async atualizarStatus(id, status) {
+    buscarEvento(id, inicio) {
+      const evento = eventos.find(e => e.id === String(id));
+      const inicioMs = lerDataHora(inicio);
+      if (!evento || !Number.isFinite(inicioMs)) return evento;
+      const dia = lerDia(inicio.slice(0, 10));
+      return ocorrenciasNoPeriodo(evento, dia, dia + diaMs).find(item => item.inicioMs === inicioMs) || evento;
+    },
+    async atualizarStatus(id, status, motivoRecusa) {
       const evento = eventos.find(e => e.id === String(id));
       if (!evento) throw new Error('Evento não encontrado.');
       if (!['aceito', 'negado', 'cancelado'].includes(status)) throw new Error('Status inválido.');
+      if (status === 'negado' && !motivoRecusa?.trim()) throw new Error('Informe o motivo da recusa.');
       if (demonstracao) return salvar({ ...evento, status }, id);
       const resposta = await csaApi.requisitar(`/eventos/${encodeURIComponent(id)}/status`, {
-        metodo: 'PATCH', dados: { status }
+        metodo: 'PATCH', dados: { status, ...(status === 'negado' && { motivo_recusa: motivoRecusa.trim() }) }
       });
       if (resposta?.status !== status || String(resposta.id) !== String(id)) throw new Error('A API não confirmou a alteração de status. Recarregue a página.');
       const atualizado = adaptar(resposta);
@@ -115,8 +160,8 @@ const csaDadosAgenda = (() => {
       eventos = eventos.filter(e => e.id !== String(id));
     },
     consultarPeriodo(inicio, fim) {
-      const de = csaAgendaModelo.lerDia(inicio), ate = csaAgendaModelo.lerDia(fim) + 86400000;
-      return { espacos, turnos, eventos: eventos.filter(e => e.inicioMs < ate && e.terminoMs > de) };
+      const de = lerDia(inicio), ate = lerDia(fim) + diaMs;
+      return { espacos, turnos, eventos: eventos.flatMap(evento => ocorrenciasNoPeriodo(evento, de, ate)) };
     }
   };
 })();

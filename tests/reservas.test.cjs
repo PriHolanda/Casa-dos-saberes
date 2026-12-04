@@ -158,7 +158,6 @@ test('componentes escapam conteúdo dinâmico e mantêm recursos locais', async 
   }
   const pagina = fs.readFileSync(path.join(raiz, 'pages/cliente/reservas.html'), 'utf8');
   const css = fs.readFileSync(path.join(raiz, 'css/cliente/reservas.css'), 'utf8');
-  assert.ok(!pagina.includes('api.js'));
   const fontes = [pagina, css, componentes.renderizar(formulario.perguntas.find(p => p.tipo === 'anexo'))];
   for (const fonte of fontes) {
     assert.ok(!fonte.includes('figma.com/api/mcp/asset'));

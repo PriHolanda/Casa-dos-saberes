@@ -43,7 +43,14 @@ const csaProgramacao = (() => {
       if (!Number.isFinite(inicio) || !Number.isFinite(fim) || fim <= inicio) throw new Error('A disponibilidade contém um horário inválido.');
       return { inicio, fim };
     });
-    return { janelas, minima: minima * hora, maxima: maxima * hora };
+    const { capacidade } = resposta;
+    const capacidadeValida = Number.isSafeInteger(capacidade) && capacidade > 0;
+    return { janelas, minima: minima * hora, maxima: maxima * hora, capacidade: capacidadeValida ? capacidade : undefined };
+  }
+
+  async function consultarCapacidade(reserva) {
+    const disponibilidade = await consultarDisponibilidade(reserva.data, reserva.espacoId).catch(() => null);
+    return disponibilidade?.capacidade;
   }
 
   function opcoesReserva(disponibilidade, agora = Date.now()) {
@@ -63,11 +70,12 @@ const csaProgramacao = (() => {
     const { inicio, fim } = horarioReserva(reserva);
     const inicioMs = lerDataHora(`${reserva.data}T${inicio}`);
     const fimMs = lerDataHora(`${reserva.data}T${fim}`);
-    const { janelas, minima, maxima } = await consultarDisponibilidade(reserva.data, reserva.espacoId);
+    const { janelas, minima, maxima, capacidade } = await consultarDisponibilidade(reserva.data, reserva.espacoId);
     if (inicioMs + 3 * hora <= Date.now() || fimMs - inicioMs < minima || fimMs - inicioMs > maxima
       || !janelas.some(janela => janela.inicio <= inicioMs && janela.fim >= fimMs)) {
       throw new Error('Esse horário não está mais disponível. Volte à agenda e escolha outro.');
     }
+    return capacidade;
   }
 
   async function consultarEventos() {
@@ -84,5 +92,5 @@ const csaProgramacao = (() => {
     }).sort((a, b) => a.inicioMs - b.inicioMs || a.nome.localeCompare(b.nome, 'pt-BR'));
   }
 
-  return { turnos, lerReserva, parametrosReserva, horarioReserva, consultarEventos, consultarDisponibilidade, opcoesReserva, confirmarDisponibilidade };
+  return { turnos, lerReserva, parametrosReserva, horarioReserva, consultarCapacidade, consultarEventos, consultarDisponibilidade, opcoesReserva, confirmarDisponibilidade };
 })();

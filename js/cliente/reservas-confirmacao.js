@@ -31,7 +31,8 @@
       const erro = csaReservasModelo.validarDataRecorrencia(dataFinal, reserva.data);
       if (erro) throw new Error(erro);
     }
-    await csaProgramacao.confirmarDisponibilidade(reserva);
+    const capacidade = await csaProgramacao.confirmarDisponibilidade(reserva);
+    if (capacidade !== undefined) respostas.publico = capacidade;
     const dados = {
       titulo: respostas.titulo,
       descricao: respostas['descricao-evento'],
@@ -131,7 +132,7 @@
         const salvo = await rascunho('get');
         if (!salvo || salvo.envio || csaProgramacao.parametrosReserva(salvo.reserva) !== csaProgramacao.parametrosReserva(reservaAtual)) return;
         for (const campo of formulario.elements) {
-          if (!campo.name) continue;
+          if (!campo.name || campo.readOnly) continue;
           const valor = salvo.dados.respostas[campo.name];
           if (campo.type === 'file') {
             const arquivo = salvo.arquivos[campo.name];
@@ -161,6 +162,10 @@
       if (reservaAtual && csaProgramacao.parametrosReserva(salvo.reserva) !== csaProgramacao.parametrosReserva(reservaAtual)) return;
       const definicao = await csaDadosReservas.consultarFormulario(salvo.dados.formularioId, Boolean(salvo.reserva));
       const respostas = salvo.dados.respostas;
+      if (salvo.reserva && !salvo.envio) {
+        const capacidade = await csaProgramacao.consultarCapacidade(salvo.reserva);
+        if (capacidade !== undefined) respostas.publico = capacidade;
+      }
       function opcao(id) {
         const pergunta = definicao.perguntas.find(item => item.id === id);
         const valores = Array.isArray(respostas[id]) ? respostas[id] : [respostas[id]];
@@ -191,6 +196,7 @@
             throw new Error('O envio ainda não está disponível para este rascunho. Escolha um espaço e horário na agenda.');
           }
           const envio = await enviarReserva(salvo, definicao);
+          dados.publico = respostas.publico;
           try {
             await rascunho('put', { ...salvo, envio });
           } catch {

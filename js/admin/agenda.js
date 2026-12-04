@@ -19,7 +19,7 @@ const csaAgenda = (() => {
     if (!validado) return '';
     evento = validado;
     const status = modelo.definirStatus(evento.status);
-    return `<article class="csa-event-card csa-event-card--${escapar(espaco.visual)}" data-evento-id="${escapar(evento.id)}" role="button" tabindex="0" aria-label="Ver detalhes de ${escapar(evento.nome)}">
+    return `<article class="csa-event-card csa-event-card--${escapar(espaco.visual)}" data-evento-id="${escapar(evento.id)}" data-evento-inicio="${escapar(evento.inicio)}" role="button" tabindex="0" aria-label="Ver detalhes de ${escapar(evento.nome)}">
       <h3 class="csa-event-card__espaco">${escapar(espaco.nome)}</h3>
       <p class="csa-event-card__nome">${escapar(evento.nome)}</p>
       <p class="csa-event-card__horario">${escapar(evento.horarioInicio)} às ${escapar(evento.horarioTermino)}</p>
@@ -94,7 +94,9 @@ const csaAgenda = (() => {
   document.getElementById('csa-agenda').addEventListener('click', e => {
     const evento = e.target.closest('[data-evento-id]');
     if (evento) {
-      document.dispatchEvent(new CustomEvent('csa:abrir-detalhes', { detail: { id: evento.dataset.eventoId } }));
+      document.dispatchEvent(new CustomEvent('csa:abrir-detalhes', {
+        detail: { id: evento.dataset.eventoId, inicio: evento.dataset.eventoInicio }
+      }));
       return;
     }
     const adicionar = e.target.closest('[data-acao="adicionar-evento"]');

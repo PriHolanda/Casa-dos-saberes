@@ -33,14 +33,12 @@
       ] : [
         ['Agenda', 'pages/cliente/agenda-cliente.html', 'agenda'],
         ['Visitas Mediadas', 'pages/visita-mediada/cliente/visitas.html', 'visitas'],
-        ['Reservar Espaço', 'pages/cliente/reservas.html', 'formulario'],
         ['Entrar', 'pages/login.html', 'entrar']
       ];
       if (atual.endsWith('/pages/componentes.html')) itens.push(['Componentes', 'pages/componentes.html', 'formulario']);
       const paginaAtiva = () => {
         let selecionada = location.pathname;
         if (!admin && selecionada.includes('/visita-mediada/cliente/')) return new URL('pages/visita-mediada/cliente/visitas.html', raiz).pathname;
-        if (selecionada.endsWith('/confirmacao-reserva.html')) return new URL('pages/cliente/reservas.html', raiz).pathname;
         if (selecionada.endsWith('/detalhes-reserva.html')) return new URL('pages/cliente/agenda-cliente.html', raiz).pathname;
         if (admin && selecionada.endsWith('/formulario-visita.html')) return new URL('pages/visita-mediada/admin/editor-visitas.html', raiz).pathname;
         return selecionada;

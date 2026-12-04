@@ -211,11 +211,12 @@
       ]]),
       quadro('Sobre a visita', [
         [['Local solicitado', visita.local], ['Quantidade de pessoas', visita.quantidade_pessoas && `${visita.quantidade_pessoas} ${visita.quantidade_pessoas === 1 ? 'Pessoa' : 'Pessoas'}`],
-          ['Faixa etária', visita.faixa_etaria], ['Grupo composto em sua maioria por:', visita.grupo]],
+          ['Faixa etária', visita.faixa_etaria], ['Grupo composto em sua maioria por:', visita.grupo], ['Objetivo da visita', visita.objetivo]],
         [['Pessoas com deficiência?', visita.acessibilidade], ['Número de pessoas com deficiência', visita.quantidade_pcd],
           ['O grupo trabalhou ou pretende trabalhar alguma questão referente a exposição em sala de aula?', visita.trabalho]],
-        [['Primeira vez visitando a Casa de Saberes Cego Aderaldo?', visita.primeira_visita], ['Objetivo da visita', visita.objetivo],
-          ['Foi realizada alguma atividade de preparação para a visitação do equipamento?', visita.preparacao], ['Observações', visita.observacoes]]
+        [['Primeira vez visitando a Casa de Saberes Cego Aderaldo?', visita.primeira_visita],
+          ['Foi realizada alguma atividade de preparação para a visitação do equipamento?', visita.preparacao]],
+        [['Observações', visita.observacoes]]
       ])
     );
     acoes.forEach(botaoAcao => {
@@ -225,6 +226,7 @@
     aviso.hidden = true;
     if (!dialogo.open) dialogo.showModal();
     dialogo.scrollTop = 0;
+    quadros.scrollTop = 0;
   }
 
   botoesVisao.forEach(botao => botao.addEventListener('click', () => {

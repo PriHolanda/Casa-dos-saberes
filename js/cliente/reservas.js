@@ -7,6 +7,7 @@ const csaReservas = (() => {
   // A mesma condição está no CSS: telefones/tablets de toque usam mobile também na horizontal.
   const visaoMobile = window.matchMedia('(max-width: 760px), (hover: none) and (pointer: coarse)');
   let definicao;
+  let capacidade;
   let tentouEnviar = false;
   let errosExibidos = {};
 
@@ -43,6 +44,7 @@ const csaReservas = (() => {
   function coletarRespostas() {
     const dados = new FormData(formulario);
     return Object.fromEntries(definicao.perguntas.map(pergunta => {
+      if (pergunta.id === 'publico' && reserva) return [pergunta.id, capacidade ?? null];
       let valor;
       if (pergunta.tipo === 'anexo') {
         valor = document.getElementById(csaPerguntaBase.id(pergunta)).files[0] || null;
@@ -86,11 +88,25 @@ const csaReservas = (() => {
 
   async function carregar() {
     try {
-      definicao = csaReservasModelo.prepararDefinicao(await csaDadosReservas.consultarFormulario('reservas', Boolean(reserva)));
+      const [dados, capacidadeEspaco] = await Promise.all([
+        csaDadosReservas.consultarFormulario('reservas', Boolean(reserva)),
+        reserva && csaProgramacao.consultarCapacidade(reserva)
+      ]);
+      capacidade = capacidadeEspaco;
+      if (reserva) {
+        const pergunta = dados.perguntas.find(item => item.id === 'publico');
+        pergunta.descricao = capacidade === undefined ? 'Capacidade indisponível' : '';
+      }
+      definicao = csaReservasModelo.prepararDefinicao(dados);
       perguntas.innerHTML = ['principal', 'complementar'].map(coluna => `<div class="csa-reservas__coluna csa-reservas__coluna--${coluna}">
         ${definicao.perguntas.filter(pergunta => pergunta.coluna === coluna).sort((a, b) => a.ordem - b.ordem)
           .map(pergunta => csaPerguntasReserva.renderizar(pergunta)).join('')}
       </div>`).join('');
+      if (reserva) {
+        const campo = formulario.elements.publico;
+        campo.value = capacidade ?? '';
+        campo.readOnly = true;
+      }
       atualizarApresentacao();
       atualizarRecorrencia();
       enviar.disabled = false;
