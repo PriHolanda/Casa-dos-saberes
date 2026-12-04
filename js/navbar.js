@@ -27,7 +27,7 @@
       };
       const itens = admin ? [
         ['Dashboard', 'pages/admin/agenda.html', 'dashboard'],
-        ['Sugestões de pauta', 'pages/admin/sugestoes-pauta.html', 'agenda'],
+        ['Solicitações de pauta', 'pages/admin/sugestoes-pauta.html', 'agenda'],
         ['Visitas Mediadas', 'pages/visita-mediada/admin/visitas.html', 'visitas'],
         ['Editar Formulário', 'pages/visita-mediada/admin/editor-visitas.html', 'editor']
       ] : [

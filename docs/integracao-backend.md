@@ -50,7 +50,7 @@ Na visita pública, cada opção de uma hora precisa caber integralmente em uma 
 
 Alterar, decidir ou excluir eventos exige `get_current_user_claims`, assim como o perfil. O frontend envia `Authorization: Bearer <access_token>` diretamente ao backend. Após um 401, ele tenta renovar a sessão e repete a operação uma vez com o novo token. Quando a renovação é recusada ou o novo acesso recebe 401, o navegador volta ao login. O cache só recebe alterações que a API confirmou.
 
-A agenda pública, a consulta de disponibilidade e o envio de solicitações ficam acessíveis sem login. Dashboard e Sugestões de Pauta usam sessão autenticada. O backend exige Bearer para a manutenção de eventos e visitas e o papel `administrador` para exportar relatórios e gravar os editores.
+A agenda pública, a consulta de disponibilidade e o envio de solicitações ficam acessíveis sem login. Dashboard e Solicitações de Pauta usam sessão autenticada. O backend exige Bearer para a manutenção de eventos e visitas e o papel `administrador` para exportar relatórios e gravar os editores.
 
 ## Regras de reserva e acompanhamento
 
