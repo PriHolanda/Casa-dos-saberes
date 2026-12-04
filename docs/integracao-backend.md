@@ -56,7 +56,7 @@ A agenda pública, a consulta de disponibilidade e o envio de solicitações fic
 
 O cancelamento e a negativa de visitas liberam o horário e preservam o registro. As reservas aceitam listas em `segmentos` e `pautas`. Os campos singulares continuam disponíveis para registros e clientes antigos. O dashboard conta sugestões com origem pública identificada. Eventos antigos sem origem ou evidência de envio pelo formulário permanecem no total de agendamentos.
 
-O FastAPI verifica se o horário é futuro, cabe no funcionamento, respeita a duração e está livre. Eventos duram de duas a três horas. A Área Externa tem seu próprio turno noturno. Visitas duram uma hora e ficam nos turnos diurnos. Os relatórios reais recebem o status selecionado na tela.
+O FastAPI verifica se o horário é futuro, cabe no funcionamento, respeita a duração e está livre. Eventos duram de duas a três horas. O espaço Evento noturno (ID 5) pode ser reservado das 18h às 21h. Visitas duram uma hora e ficam nos turnos diurnos. Os relatórios reais recebem o status selecionado na tela.
 
 ## Execução e implantação
 

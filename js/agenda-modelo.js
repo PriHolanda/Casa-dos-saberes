@@ -10,7 +10,7 @@ const csaAgendaModelo = (() => {
     { id: '7', nome: 'Sala 2', visual: 'sala2' },
     { id: '8', nome: 'Corredor', visual: 'corredor' },
     { id: '9', nome: 'Lateral', visual: 'lateral' },
-    { id: '5', nome: 'Área Externa', visual: 'externa' }
+    { id: '5', nome: 'Evento noturno', visual: 'externa' }
   ];
   const formatoCivil = new Intl.DateTimeFormat('sv-SE', {
     timeZone: 'America/Fortaleza', year: 'numeric', month: '2-digit', day: '2-digit',
